@@ -20,56 +20,103 @@ html, body {
   min-height: 100vh;
 }
 
-/* Large stylish heading inviting the user to choose their clinic role */
-h2 {
-  font-size: 48px;
-  margin-bottom: 50px;
-  color: #003e3e;
-  font-weight: bold;
-  font-family: 'Alegreya', 'Roboto', sans-serif;
-}
-
-/* Center main content vertically and horizontally with fixed background image */
+/* Center main content vertically and horizontally over a softly tinted clinic background image */
 .main-content {
   flex-grow: 1;
-  padding: 40px;
+  padding: 40px 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
-  background-image: url('../images/defineRole/index.png');
+  background-image: linear-gradient(rgba(0, 42, 43, 0.42), rgba(0, 42, 43, 0.55)), url('../images/defineRole/index.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
 
-/* Reusable button styling with teal background, rounded corners, and clear text */
-button {
+/* Centered frosted white card framing the role heading and compact action buttons */
+.role-card {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  padding: 44px 40px;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(0, 35, 35, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Small pill badge above the main heading showing system branding */
+.role-badge {
+  display: inline-block;
+  background-color: #e6f4f4;
+  color: #015c5d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+/* Clean stylish heading inviting the user to choose their clinic role */
+h2 {
+  font-size: 36px;
+  margin-bottom: 10px;
+  color: #003e3e;
+  font-weight: bold;
+  font-family: 'Alegreya', 'Roboto', sans-serif;
+}
+
+/* Short friendly instruction subtitle below the main heading */
+.role-subtitle {
+  font-size: 15px;
+  color: #4f6466;
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+/* Neat vertical stack holding the 3 role buttons at a comfortable fixed width */
+.role-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+/* Compact, well-proportioned role buttons with smooth hover animations */
+.main-content .dashboard-btn {
   background-color: #015c5d;
   color: #ffffff;
   border: none;
   border-radius: 12px;
-  padding: 10px 20px;
-  width: 200px;
-  margin-top: 10px;
+  padding: 13px 24px;
+  width: 240px;
+  max-width: 100%;
+  margin: 0;
   cursor: pointer;
   font-size: 16px;
-  transition: background-color 0.3s ease;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 12px rgba(1, 92, 93, 0.22);
+  transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
 }
 
-/* Red hover effect for default buttons */
-button:hover {
-  background-color: #A62B1F;
-}
-
-/* Role selection dashboard buttons with teal theme */
-.dashboard-btn {
-  background-color: #015c5d;
-}
-
-/* Dark teal feedback when hovering over role selection dashboard buttons */
-.dashboard-btn:hover {
+/* Subtle lift and darker teal highlight when hovering over any role button */
+.main-content .dashboard-btn:hover {
   background-color: #003e3e;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 62, 62, 0.32);
+}
+
+/* Gentle press feedback when clicking a role button */
+.main-content .dashboard-btn:active {
+  transform: translateY(0);
 }

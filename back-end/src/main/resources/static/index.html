@@ -21,7 +21,7 @@
   <!-- This line sets the title text that appears on the browser tab when this page is open -->
   <title>Hospital CMS - Select Role</title>
 
-  <!-- This line links the landing page specific design rules like background image and center alignment -->
+  <!-- This line links the landing page specific design rules like background image and center card -->
   <link rel="stylesheet" href="./assets/css/index.css">
 
   <!-- This line links the global design rules shared across all pages like fonts, colors, and modal popups -->
@@ -60,17 +60,35 @@
       <!-- This is the main center area where the user chooses whether they are Admin, Doctor, or Patient -->
       <main class="main-content">
 
-        <!-- This big bold heading clearly asks visitors to choose their role in the clinic system -->
-        <h2>Select Your Role</h2>
+        <!-- This centered frosted card neatly frames the role title and compact login buttons -->
+        <div class="role-card">
 
-        <!-- When an Admin clicks this button, it pops up the Admin login username and password form -->
-        <button id="adminLogin" class="dashboard-btn" onclick="openModal('adminLogin')">Admin</button>
+          <!-- This small pill label identifies the Smart Clinic Portal -->
+          <span class="role-badge">Smart Clinic Portal</span>
 
-        <!-- When a Doctor clicks this button, it pops up the Doctor login email and password form -->
-        <button id="doctorLogin" class="dashboard-btn" onclick="openModal('doctorLogin')">Doctor</button>
+          <!-- This bold heading clearly asks visitors to choose their role in the clinic system -->
+          <h2>Select Your Role</h2>
 
-        <!-- When a Patient clicks this button, it directly opens the Patient Dashboard to view doctors -->
-        <button id="patientLogin" class="dashboard-btn" onclick="selectRole('patient')">Patient</button>
+          <!-- This short friendly subtitle guides visitors before they click a portal button -->
+          <p class="role-subtitle">Choose your portal below to sign in or browse clinic doctors.</p>
+
+          <!-- This container stacks the 3 role buttons neatly centered at a compact width -->
+          <div class="role-buttons">
+
+            <!-- When an Admin clicks this button, it pops up the Admin login username and password form -->
+            <button id="adminLogin" class="dashboard-btn" onclick="openModal('adminLogin')">Admin</button>
+
+            <!-- When a Doctor clicks this button, it pops up the Doctor login email and password form -->
+            <button id="doctorLogin" class="dashboard-btn" onclick="openModal('doctorLogin')">Doctor</button>
+
+            <!-- When a Patient clicks this button, it directly opens the Patient Dashboard to view doctors -->
+            <button id="patientLogin" class="dashboard-btn" onclick="selectRole('patient')">Patient</button>
+
+          <!-- Closes the role buttons container -->
+          </div>
+
+        <!-- Closes the centered frosted role card -->
+        </div>
 
       <!-- This closing tag marks the end of the central role selection area -->
       </main>

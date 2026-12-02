@@ -100,8 +100,8 @@ export function filterDoctorsOnChange() {
         // When the server returns the filtered doctors list
         .then(response => {
 
-            // Pull out the doctors array from the server's response package
-            const doctors = response.doctors;
+            // Handle response safely whether returned directly as an array or inside .doctors
+            const doctors = Array.isArray(response) ? response : (response.doctors || []);
 
             // Find the board on our webpage where cards are shown
             const contentDiv = document.getElementById("content");

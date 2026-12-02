@@ -1,4 +1,59 @@
 
+**************************************************
+**************************************************
+
+# 🖥️ Step 1: Open VS Code Terminal & Start the Project
+
+
+# 1. Go to the Spring Boot back-end folder (where pom.xml is located)
+- cd back-end
+
+## 2. Start the Spring Boot app (this serves BOTH Backend APIs + Frontend HTML/JS/CSS)
+- mvn spring-boot:run
+
+
+op> What success looks like in the terminal: You will see:
+text
+Started BackEndApplication in X.XXX seconds
+
+(Because Spring Boot serves static/index.html, CSS, JS, and Thymeleaf templates on the same port 8080, you only need one terminal!)
+
+--
+
+## 🌐 Step 2: Open the Localhost UI in Your Browser
+Open Chrome/Edge and go to:
+
+- http://localhost:8080  (or http://localhost:8080/index.html)
+
+From there, you can test all 3 roles right away:
+
+```
+Role	What to Click on localhost:8080	Test Credentials (from seeded DB)	Where It Goes
+
+### Admin	Click Admin button	
+Username: admin
+Password: admin@1234	
+/adminDashboard/{token} (View, Search, Filter, Add & Delete Doctors)
+
+### Doctor	Click Doctor button	
+Email: dr.adams@example.com
+Password: pass12345	
+/doctorDashboard/{token} (View Daily Appointments, Search Patient, Pick Date)
+
+### Patient	Click Patient button	(No login needed to browse; click Sign Up or Login in header to book)	
+http://localhost:8080/pages/patientDashboard.html
+```
+
+
+## 🔍 Step 3: Quick Health Check URL (Optional)
+Backend & DB Health Check: http://localhost:8080/actuator/health
+Doctors JSON API Test: http://localhost:8080/doctor
+To Stop the Server Later: Press Ctrl + C in the VS Code terminal.
+
+**************************************************
+**************************************************
+
+
 
 **************************************************
 ## 🚀 2. How to Run the Backend (Spring Boot)

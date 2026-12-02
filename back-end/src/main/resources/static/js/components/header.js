@@ -20,13 +20,13 @@ function renderHeader() {
     // Remove any previously saved security token from browser storage
     localStorage.removeItem("token");
 
-    // Insert a simple header that shows only the clinic logo and title with no buttons
+    // Insert a simple clickable header that shows the clinic logo and title and takes you home
     headerDiv.innerHTML = `
       <header class="header">
-        <div class="logo-section logo-link">
+        <a href="/" class="logo-section logo-link" title="Go to Home Page">
           <img src="../assets/images/logo/logo.png" onerror="this.onerror=null;this.src='./assets/images/logo/logo.png';" alt="Hospital CRM Logo" class="logo-img">
           <span class="logo-title">Hospital CMS</span>
-        </div>
+        </a>
       </header>`;
 
     // Stop further checks since the homepage does not require navigation buttons
@@ -55,13 +55,13 @@ function renderHeader() {
     return;
   }
 
-  // Start building the header HTML with the clinic logo and an open navigation bar container
+  // Start building the header HTML with a clickable clinic logo going home and an open nav container
   let headerContent = `
     <header class="header">
-      <div class="logo-section logo-link">
+      <a href="/" class="logo-section logo-link" title="Go to Home Page">
         <img src="../assets/images/logo/logo.png" onerror="this.onerror=null;this.src='./assets/images/logo/logo.png';" alt="Hospital CRM Logo" class="logo-img">
         <span class="logo-title">Hospital CMS</span>
-      </div>
+      </a>
       <nav>`;
 
   // If the logged-in user is an Admin, give them an 'Add Doctor' button and a 'Logout' link
