@@ -579,19 +579,31 @@ public class DoctorService {
     // Close filterDoctorsByTime
     }
 
-    // Private helper method that filters a given list of doctors by AM or PM time slots
+    // Private helper method that filters and sorts a list of doctors by matching AM or PM time slots
     private List<Doctor> filterDoctorByTime(List<Doctor> doctors, String amOrPm) {
 
-        // Keep only doctors whose availableTimes list has at least one matching AM or PM slot
+        // Filter doctors with at least 1 matching slot, then put doctors with the MOST matching slots first
         return doctors.stream()
 
                 // Check each doctor's available time slots using our matchesAmOrPm helper
                 .filter(doctor -> doctor.getAvailableTimes() != null
 
-                        // Check if any time slot in the list belongs to the requested AM/PM period
+                        // Keep doctors who have at least one slot during the chosen AM or PM period
                         && doctor.getAvailableTimes().stream().anyMatch(slot -> matchesAmOrPm(slot, amOrPm)))
 
-                // Collect matching doctors into a new List
+                // Sort descending so doctors specializing in AM (or PM) slots appear right at the top
+                .sorted((d1, d2) -> Long.compare(
+
+                        // Count how many slots Doctor 2 has matching AM or PM
+                        d2.getAvailableTimes().stream().filter(slot -> matchesAmOrPm(slot, amOrPm)).count(),
+
+                        // Count how many slots Doctor 1 has matching AM or PM
+                        d1.getAvailableTimes().stream().filter(slot -> matchesAmOrPm(slot, amOrPm)).count()
+
+                // Close Comparator lambda
+                ))
+
+                // Collect filtered and sorted doctors into a new List
                 .collect(Collectors.toList());
 
     // Close private filterDoctorByTime

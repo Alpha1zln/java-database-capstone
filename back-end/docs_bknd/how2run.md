@@ -79,7 +79,7 @@ text
 Started BackendApplication in X.XXX seconds (process running for X.XXX)
 
 
---- 
+**************************************************
 
 ## 💻 3. How to Run the Frontend (React + Vite)
 Open Terminal 2 (side-by-side with Terminal 1):
@@ -97,7 +97,7 @@ Open your browser to http://localhost:5173 to interact with TripNest!
 
 
 
-----
+**************************************************
 
 ### Step Postgresql : Open psql and create the new database
 sql
@@ -123,7 +123,7 @@ or
 >> \c tripnestdb2ag
 
 
--------------------
+**************************************************
 
 ## Github cmds Imp
 
@@ -184,7 +184,7 @@ origin  git@github-temp:skyInfApx/TripNestProjAgSy.git (push)
 chgd... to temp github ac
 
 
--------------
+**************************************************
 
 ## 📋 Gist - 4. Quick Verification Commands (Quality Check)
 
@@ -203,7 +203,7 @@ cd ../code_Backend
 .\mvnw.cmd compile
 
 
----------------
+**************************************************
 
 
 ## ****** misc git temp ac
@@ -235,7 +235,7 @@ $ git branch -M main
 ```
 
 ------------------------------------------------------
-
+**************************************************
 -----------------------
 
 git remote add origin https://github.com/alpha1zln/TripNestProjAgSy.git      // add repo to local folder
@@ -254,7 +254,7 @@ git push -u origin branchNew 	// push to branch
 -----------------
 
 
-******************
+**************************************************
 
 ^^ Here are the exact step-by-step commands for MySQL, formatted just like your PostgreSQL example:
 Step: Open MySQL and create the new database
@@ -323,6 +323,8 @@ Exit CLI			\q				exit; or quit;
 
 *********************************************************************
 
+
+
 mysqlpw
 1234
 psql
@@ -331,6 +333,14 @@ GitHub
 1234
 mongodb
 
+
+http://localhost:8080/
+admin
+admin@1234
+rbibmission11@gmail.com
+pass12345
+dr.adams@example.com
+pass12345
 
 
 *********************************************************************

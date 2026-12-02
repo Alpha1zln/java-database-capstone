@@ -132,8 +132,8 @@ export async function getPatientAppointments(id, token, user) {
     // Wrap in try-catch for safe network communication
     try {
 
-        // Send a GET request specifying the patient ID, user role, and security token
-        const response = await fetch(`${PATIENT_API}/${id}/${user}/${token}`);
+        // Send a GET request to /patient/{id}/{token} matching our PatientController endpoint
+        const response = await fetch(`${PATIENT_API}/${id}/${token}`);
 
         // Convert the server's response data to JSON
         const data = await response.json();

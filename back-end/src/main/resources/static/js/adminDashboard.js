@@ -19,6 +19,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // As soon as the page opens, we immediately fetch and show all doctor cards
     loadDoctorCards();
 
+    // Locate the "Add Doctor" button created by header.js in the top bar
+    const addDocBtn = document.getElementById("addDocBtn");
+
+    // If the button exists, connect clicking it to open the Add Doctor popup form
+    if (addDocBtn) addDocBtn.addEventListener("click", () => openModal("addDoctor"));
+
 // End of the page load setup
 });
 

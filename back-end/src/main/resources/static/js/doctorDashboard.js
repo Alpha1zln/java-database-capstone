@@ -129,7 +129,10 @@ async function loadAppointments() {
     try {
 
         // Ask the backend server for appointments for this date, patient name, and doctor
-        const appointments = await getAllAppointments(selectedDate, patientName, token);
+        const response = await getAllAppointments(selectedDate, patientName, token);
+
+        // Unwrap appointments array whether returned inside { appointments: [...] } or directly
+        const appointments = Array.isArray(response) ? response : (response?.appointments || []);
 
         // Check if the server returned zero appointments for this day
         if (!appointments || appointments.length === 0) {
