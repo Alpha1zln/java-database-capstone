@@ -1,109 +1,178 @@
 <!-- adminDashboard.html -->
 
-<!-- 
-Step-by-Step Explanation of `adminDashboard.html`
-This file creates the Admin Dashboard interface for managing doctor-related data 
-with search, filter, and modal functionality.
+<!-- This line tells the web browser that this document is written in modern HTML5 format -->
+<!DOCTYPE html>
 
+<!-- This opening HTML tag includes the Thymeleaf namespace for Spring Boot server-side attributes -->
+<html xmlns:th="http://www.thymeleaf.org">
 
-1. Declare the Document Type
+<!-- The head section stores settings, links, and background setup not shown as text on the screen -->
+<head>
 
-   * Use `<!DOCTYPE html>` to ensure HTML5 standards for consistent rendering across browsers.
+    <!-- Character encoding set to UTF-8 so all letters, numbers, and symbols display cleanly -->
+    <meta charset="UTF-8">
 
-2. Begin the HTML Document with Thymeleaf Namespace
+    <!-- Browser tab icon (favicon) resolved dynamically via Thymeleaf path syntax -->
+    <link rel="icon" type="image/png" th:href="@{/assets/images/logo/logo.png}" />
 
-   * Add the `<html>` tag with `xmlns:th="http://www.thymeleaf.org"` to allow Thymeleaf-specific attributes in Spring-based apps.
+    <!-- Title text displayed on the browser tab when an administrator opens this page -->
+    <title>Admin Dashboard</title>
 
-3. Head Section – Metadata and Resources
+    <!-- Stylesheet specifically for the admin dashboard layout, card grids, and search toolbar -->
+    <link rel="stylesheet" th:href="@{/assets/css/adminDashboard.css}">
 
-   * Open the `<head>` section for meta info and links to assets and scripts.
+    <!-- Global stylesheet providing standard buttons, fonts, and modal popup window designs -->
+    <link rel="stylesheet" th:href="@{/assets/css/style.css}">
 
-4. Set Character Encoding
+    <!-- Script that checks user roles and routes to proper dashboards, loaded in background -->
+    <script th:src="@{/js/render.js}" defer></script>
 
-   * Use UTF-8 to support all characters and prevent encoding issues.
+    <!-- Script providing utility helper functions to read and save user role in browser storage -->
+    <script th:src="@{/js/util.js}" defer></script>
 
-5. Set the Favicon
+    <!-- Script that dynamically builds the top navigation bar with Add Doctor and Logout buttons -->
+    <script th:src="@{/js/components/header.js}" defer></script>
 
-   * Add a favicon for browser tabs using Thymeleaf pathing: 
-     `<link rel="icon" type="image/png" th:href="@{/assets/images/logo/logo.png}" />`.
+    <!-- Script that dynamically builds the bottom footer with branding and helpful links -->
+    <script th:src="@{/js/components/footer.js}" defer></script>
 
-6. Set the Page Title
+    <!-- Module script that manages opening and closing popup windows like Add Doctor -->
+    <script type="module" th:src="@{/js/components/modals.js}"></script>
 
-   * Give the page a title, e.g., `"Admin Dashboard"`, which will show in the browser tab.
+<!-- Close the head configuration section -->
+</head>
 
-7. Link CSS Stylesheets
+<!-- Body container that runs renderContent() on load to ensure only verified admins enter -->
+<body onload="renderContent()">
 
-   * Include dashboard-specific styles and global site-wide styles:
-     - `adminDashboard.css` for layout and design of this page.
-     - `style.css` for shared UI components.
+    <!-- Outer layout container box providing responsive width constraints across different screens -->
+    <div class="container">
 
-8. Link JavaScript Files (with `defer`)
+        <!-- Inner flexbox wrapper ensuring neat vertical stacking of header, main area, and footer -->
+        <div class="wrapper">
 
-   * Use Thymeleaf's `th:src` to include JS components and utilities:
-     - `render.js` (rendering content)
-     - `util.js` (utility functions)
-     - `header.js` and `footer.js` (for dynamic header/footer)
-   * Use `defer` so scripts execute after the HTML is fully parsed.
+            <!-- Empty placeholder box where header.js injects the dynamic top navigation bar -->
+            <div id="header"></div>
 
-9. Close the Head and Begin the Body
+            <!-- Main semantic content area holding the doctor search bar, filter dropdowns, and cards -->
+            <main class="main-content">
 
-    * Start the visible part of the webpage. `onload="renderContent()"` is used to call a function when the page is ready.
+                <!-- Real-time search input field allowing admin to search doctors by name -->
+                <input type="text" id="searchBar" class="searchBar" placeholder="Search Bar for custom output" />
 
-10. Create the Container
+                <!-- Container div grouping the two filter dropdown menus side-by-side -->
+                <div class="filter-wrapper">
 
-    * Add a `div` with class `container` for layout control.
+                    <!-- Dropdown menu allowing admin to filter doctors by availability time shift -->
+                    <select class="filter-select" id="filterTime">
 
-11. Add a Wrapper Inside the Container
+                        <!-- Default option showing all doctors regardless of their shift hours -->
+                        <option value="">Sort by Time</option>
 
-    * Wrap page elements with a `wrapper` div to maintain consistent spacing and organization.
+                        <!-- Option to filter doctors working during morning hours (AM) -->
+                        <option value="AM">AM</option>
 
-12. Insert a Header Placeholder
+                        <!-- Option to filter doctors working during afternoon hours (PM) -->
+                        <option value="PM">PM</option>
 
-    * Add `<div id="header"></div>` for injecting the header via JavaScript.
+                    <!-- Close the time filter dropdown -->
+                    </select>
 
-13. Define the Main Section
+                    <!-- Dropdown menu allowing admin to filter doctors by medical specialization -->
+                    <select class="filter-select" id="filterSpecialty">
 
-    * Use `<main class="main-content">` for the central dashboard area.
+                        <!-- Default option showing all doctors regardless of their medical specialty -->
+                        <option value="">Filter by Specialty</option>
 
-14. Add a Search Bar
+                        <!-- Option for heart specialists -->
+                        <option value="Cardiologist">Cardiologist</option>
 
-    * Add an input field with `id="searchBar"` for admin to search content dynamically.
+                        <!-- Option for skin specialists -->
+                        <option value="Dermatologist">Dermatologist</option>
 
-15. Add Filter Dropdowns
+                        <!-- Option for brain and nerve specialists -->
+                        <option value="Neurologist">Neurologist</option>
 
-    * Use two `<select>` elements:
-      - One for time (AM/PM).
-      - One for filtering by medical specialty (Cardiologist, Dentist, etc.).
+                        <!-- Option for child healthcare specialists -->
+                        <option value="Pediatrician">Pediatrician</option>
 
-16. Add Content Display Area
+                        <!-- Option for bone and joint specialists -->
+                        <option value="Orthopedic">Orthopedic</option>
 
-    * Insert a `<div id="content"></div>` for dynamic injection of doctor cards or data.
+                        <!-- Option for women's reproductive health specialists -->
+                        <option value="Gynecologist">Gynecologist</option>
 
-17. Add a Footer Placeholder
+                        <!-- Option for mental health specialists -->
+                        <option value="Psychiatrist">Psychiatrist</option>
 
-    * Use `<div id="footer"></div>` for a JavaScript-rendered footer.
+                        <!-- Option for dental and oral care specialists -->
+                        <option value="Dentist">Dentist</option>
 
-18. Add Modal Structure
+                        <!-- Option for eye care specialists -->
+                        <option value="Ophthalmologist">Ophthalmologist</option>
 
-    * Include a modal with:
-      - A close button (`&times;`)
-      - A content area (`#modal-body`) for displaying popup information or forms.
+                        <!-- Option for ear, nose, and throat specialists -->
+                        <option value="Ent">ENT Specialist</option>
 
-19. Include Page-Specific JavaScript Modules
+                        <!-- Option for urinary system specialists -->
+                        <option value="Urologist">Urologist</option>
 
-    * Load JavaScript specific to the admin dashboard:
-      - `adminDashboard.js` for dashboard logic.
-      - `doctorCard.js` for rendering doctor information cards.
-    * Use `type="module"` and `defer` for modern and non-blocking loading.
+                        <!-- Option for cancer specialists -->
+                        <option value="Oncologist">Oncologist</option>
 
-    HINT:
-        `<script type="module" src="../../static/js/adminDashboard.js" defer></script>`
-        `<script type="module" src="../../static/js/doctorDashboard.js" defer></script>`
-        
-        
-20. Close the Body and HTML Tags
+                        <!-- Option for digestive system specialists -->
+                        <option value="Gastroenterologist">Gastroenterologist</option>
 
-    * Finish the structure by properly closing all tags.
+                        <!-- Option for general medicine practitioners -->
+                        <option value="General">General Physician</option>
 
- -->
+                    <!-- Close the specialty filter dropdown -->
+                    </select>
 
+                <!-- Close the filter dropdown wrapper -->
+                </div>
+
+                <!-- Dynamic container box where JavaScript injects generated doctor profile cards -->
+                <div id="content"></div>
+
+            <!-- Close the main content area -->
+            </main>
+
+            <!-- Placeholder box where footer.js injects the dynamic page footer -->
+            <div id="footer"></div>
+
+        <!-- Close the inner page wrapper -->
+        </div>
+
+    <!-- Close the outer container -->
+    </div>
+
+    <!-- Dimmed background overlay container for the popup modal dialog -->
+    <div id="modal" class="modal">
+
+        <!-- Centered white inner box of the modal holding the form fields -->
+        <div class="modal-content">
+
+            <!-- Clickable close button ('x') enabling user to dismiss the modal popup -->
+            <span class="close" id="closeModal">&times;</span>
+
+            <!-- Target mount point div where modals.js injects the Add Doctor form markup -->
+            <div id="modal-body"></div>
+
+        <!-- Close the modal content container -->
+        </div>
+
+    <!-- Close the modal overlay container -->
+    </div>
+
+    <!-- ES6 module script executing the admin dashboard search, filter, and add doctor logic -->
+    <script type="module" th:src="@{/js/adminDashboard.js}" defer></script>
+
+    <!-- ES6 module script providing the reusable createDoctorCard factory function -->
+    <script type="module" th:src="@{/js/components/doctorCard.js}" defer></script>
+
+<!-- Close the visible body section -->
+</body>
+
+<!-- End of the HTML document -->
+</html>

@@ -1,125 +1,173 @@
-/*
-  Step-by-Step Explanation of Header Section Rendering
+// header.js - Reusable navigation header component for all user roles
 
-  This code dynamically renders the header section of the page based on the user's role, session status, and available actions (such as login, logout, or role-switching).
+// This function checks who is logged in and builds the correct navigation bar on top of the page
+function renderHeader() {
 
-  1. Define the `renderHeader` Function
+  // We look inside the webpage to find the empty box reserved for the top header
+  const headerDiv = document.getElementById("header");
 
-     * The `renderHeader` function is responsible for rendering the entire header based on the user's session, role, and whether they are logged in.
+  // If this page does not have a header box, we stop right here so no errors occur
+  if (!headerDiv) {
+    return;
+  }
 
-  2. Select the Header Div
+  // If the user is currently on the home landing page, we clear old logins and show only the logo
+  if (window.location.pathname.endsWith("/") || window.location.pathname.endsWith("/index.html")) {
 
-     * The `headerDiv` variable retrieves the HTML element with the ID `header`, where the header content will be inserted.
-       ```javascript
-       const headerDiv = document.getElementById("header");
-       ```
+    // Remove any previously saved role from browser storage to start completely fresh
+    localStorage.removeItem("userRole");
 
-  3. Check if the Current Page is the Root Page
+    // Remove any previously saved security token from browser storage
+    localStorage.removeItem("token");
 
-     * The `window.location.pathname` is checked to see if the current page is the root (`/`). If true, the user's session data (role) is removed from `localStorage`, and the header is rendered without any user-specific elements (just the logo and site title).
-       ```javascript
-       if (window.location.pathname.endsWith("/")) {
-         localStorage.removeItem("userRole");
-         headerDiv.innerHTML = `
-           <header class="header">
-             <div class="logo-section">
-               <img src="../assets/images/logo/logo.png" alt="Hospital CRM Logo" class="logo-img">
-               <span class="logo-title">Hospital CMS</span>
-             </div>
-           </header>`;
-         return;
-       }
-       ```
+    // Insert a simple header that shows only the clinic logo and title with no buttons
+    headerDiv.innerHTML = `
+      <header class="header">
+        <div class="logo-section logo-link">
+          <img src="../assets/images/logo/logo.png" onerror="this.onerror=null;this.src='./assets/images/logo/logo.png';" alt="Hospital CRM Logo" class="logo-img">
+          <span class="logo-title">Hospital CMS</span>
+        </div>
+      </header>`;
 
-  4. Retrieve the User's Role and Token from LocalStorage
+    // Stop further checks since the homepage does not require navigation buttons
+    return;
+  }
 
-     * The `role` (user role like admin, patient, doctor) and `token` (authentication token) are retrieved from `localStorage` to determine the user's current session.
-       ```javascript
-       const role = localStorage.getItem("userRole");
-       const token = localStorage.getItem("token");
-       ```
+  // Read which role the user currently has (like 'admin', 'doctor', 'patient', or 'loggedPatient')
+  const role = localStorage.getItem("userRole");
 
-  5. Initialize Header Content
+  // Read the security passkey token that proves the user is officially logged in
+  const token = localStorage.getItem("token");
 
-     * The `headerContent` variable is initialized with basic header HTML (logo section), to which additional elements will be added based on the user's role.
-       ```javascript
-       let headerContent = `<header class="header">
-         <div class="logo-section">
-           <img src="../assets/images/logo/logo.png" alt="Hospital CRM Logo" class="logo-img">
-           <span class="logo-title">Hospital CMS</span>
-         </div>
-         <nav>`;
-       ```
+  // If someone claims to be a doctor, admin, or logged patient but has no valid token, deny access
+  if ((role === "loggedPatient" || role === "admin" || role === "doctor") && !token) {
 
-  6. Handle Session Expiry or Invalid Login
+    // Delete the invalid user role from browser storage
+    localStorage.removeItem("userRole");
 
-     * If a user with a role like `loggedPatient`, `admin`, or `doctor` does not have a valid `token`, the session is considered expired or invalid. The user is logged out, and a message is shown.
-       ```javascript
-       if ((role === "loggedPatient" || role === "admin" || role === "doctor") && !token) {
-         localStorage.removeItem("userRole");
-         alert("Session expired or invalid login. Please log in again.");
-         window.location.href = "/";   or a specific login page
-         return;
-       }
-       ```
+    // Show a polite alert popup warning the user that their login session has expired
+    alert("Session expired or invalid login. Please log in again.");
 
-  7. Add Role-Specific Header Content
+    // Redirect the visitor back to the starting role selection page to sign in properly
+    window.location.href = "/";
 
-     * Depending on the user's role, different actions or buttons are rendered in the header:
-       - **Admin**: Can add a doctor and log out.
-       - **Doctor**: Has a home button and log out.
-       - **Patient**: Shows login and signup buttons.
-       - **LoggedPatient**: Has home, appointments, and logout options.
-       ```javascript
-       else if (role === "admin") {
-         headerContent += `
-           <button id="addDocBtn" class="adminBtn" onclick="openModal('addDoctor')">Add Doctor</button>
-           <a href="#" onclick="logout()">Logout</a>`;
-       } else if (role === "doctor") {
-         headerContent += `
-           <button class="adminBtn"  onclick="selectRole('doctor')">Home</button>
-           <a href="#" onclick="logout()">Logout</a>`;
-       } else if (role === "patient") {
-         headerContent += `
-           <button id="patientLogin" class="adminBtn">Login</button>
-           <button id="patientSignup" class="adminBtn">Sign Up</button>`;
-       } else if (role === "loggedPatient") {
-         headerContent += `
-           <button id="home" class="adminBtn" onclick="window.location.href='/pages/loggedPatientDashboard.html'">Home</button>
-           <button id="patientAppointments" class="adminBtn" onclick="window.location.href='/pages/patientAppointments.html'">Appointments</button>
-           <a href="#" onclick="logoutPatient()">Logout</a>`;
-       }
-       ```
+    // Stop execution immediately
+    return;
+  }
 
+  // Start building the header HTML with the clinic logo and an open navigation bar container
+  let headerContent = `
+    <header class="header">
+      <div class="logo-section logo-link">
+        <img src="../assets/images/logo/logo.png" onerror="this.onerror=null;this.src='./assets/images/logo/logo.png';" alt="Hospital CRM Logo" class="logo-img">
+        <span class="logo-title">Hospital CMS</span>
+      </div>
+      <nav>`;
 
+  // If the logged-in user is an Admin, give them an 'Add Doctor' button and a 'Logout' link
+  if (role === "admin") {
+    headerContent += `
+      <button id="addDocBtn" class="adminBtn" onclick="openModal('addDoctor')">Add Doctor</button>
+      <a href="#" onclick="logout()">Logout</a>`;
 
-  9. Close the Header Section
+  // If the logged-in user is a Doctor, give them a 'Home' button and a 'Logout' link
+  } else if (role === "doctor") {
+    headerContent += `
+      <button class="adminBtn" onclick="selectRole('doctor')">Home</button>
+      <a href="#" onclick="logout()">Logout</a>`;
 
+  // If the user is a visiting Patient who has not logged in yet, show 'Login' and 'Sign Up' buttons
+  } else if (role === "patient") {
+    headerContent += `
+      <button id="patientLogin" class="adminBtn">Login</button>
+      <button id="patientSignup" class="adminBtn">Sign Up</button>`;
 
+  // If the patient is successfully logged in, show 'Home', 'Appointments', and 'Logout'
+  } else if (role === "loggedPatient") {
+    headerContent += `
+      <button id="home" class="adminBtn" onclick="window.location.href='/pages/loggedPatientDashboard.html'">Home</button>
+      <button id="patientAppointments" class="adminBtn" onclick="window.location.href='/pages/patientAppointments.html'">Appointments</button>
+      <a href="#" onclick="logoutPatient()">Logout</a>`;
+  }
 
-  10. Render the Header Content
+  // Close the navigation tag and the header tag
+  headerContent += `
+      </nav>
+    </header>`;
 
-     * Insert the dynamically generated `headerContent` into the `headerDiv` element.
-       ```javascript
-       headerDiv.innerHTML = headerContent;
-       ```
+  // Inject the completed header HTML into the page's header placeholder box
+  headerDiv.innerHTML = headerContent;
 
-  11. Attach Event Listeners to Header Buttons
+  // Attach click actions to any newly created buttons like patient login or signup
+  attachHeaderButtonListeners();
+}
 
-     * Call `attachHeaderButtonListeners` to add event listeners to any dynamically created buttons in the header (e.g., login, logout, home).
-       ```javascript
-       attachHeaderButtonListeners();
-       ```
+// This helper function adds click listeners to patient login and signup buttons in the header
+function attachHeaderButtonListeners() {
 
+  // Locate the patient login button in the header if it exists
+  const patientLoginBtn = document.getElementById("patientLogin");
 
-  ### Helper Functions
+  // If the patient login button is present on this page, connect its click event
+  if (patientLoginBtn) {
 
-  13. **attachHeaderButtonListeners**: Adds event listeners to login buttons for "Doctor" and "Admin" roles. If clicked, it opens the respective login modal.
+    // When clicked, open the popup window for patient login credentials
+    patientLoginBtn.addEventListener("click", () => {
+      if (typeof openModal === "function") {
+        openModal("patientLogin");
+      } else if (window.openModal) {
+        window.openModal("patientLogin");
+      }
+    });
+  }
 
-  14. **logout**: Removes user session data and redirects the user to the root page.
+  // Locate the patient signup button in the header if it exists
+  const patientSignupBtn = document.getElementById("patientSignup");
 
-  15. **logoutPatient**: Removes the patient's session token and redirects to the patient dashboard.
+  // If the patient signup button is present on this page, connect its click event
+  if (patientSignupBtn) {
 
-  16. **Render the Header**: Finally, the `renderHeader()` function is called to initialize the header rendering process when the page loads.
-*/
-   
+    // When clicked, open the popup window for registering a new patient account
+    patientSignupBtn.addEventListener("click", () => {
+      if (typeof openModal === "function") {
+        openModal("patientSignup");
+      } else if (window.openModal) {
+        window.openModal("patientSignup");
+      }
+    });
+  }
+}
+
+// This function completely logs out an admin or doctor by wiping tokens and redirecting to root
+function logout() {
+
+  // Erase the security token from browser storage
+  localStorage.removeItem("token");
+
+  // Erase the user role from browser storage
+  localStorage.removeItem("userRole");
+
+  // Send the user back to the home landing page
+  window.location.href = "/";
+}
+
+// This function logs out a patient, keeping their role as general patient so they can browse doctors
+function logoutPatient() {
+
+  // Erase the patient's private security token
+  localStorage.removeItem("token");
+
+  // Set the role back to public 'patient' so they still see doctors but with login/signup buttons
+  localStorage.setItem("userRole", "patient");
+
+  // Redirect the user back to the public patient dashboard page
+  window.location.href = "/pages/patientDashboard.html";
+}
+
+// Make the render and logout functions available anywhere in the browser window
+window.renderHeader = renderHeader;
+window.logout = logout;
+window.logoutPatient = logoutPatient;
+
+// Immediately execute the renderHeader function to build the header as soon as the script loads
+renderHeader();

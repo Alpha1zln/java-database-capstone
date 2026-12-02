@@ -1,30 +1,29 @@
+// This tells Java which folder package this repository file 
+// belongs to inside our backend project
 package com.project.back_end.repo;
 
-public interface AdminRepository {
+// This imports our Admin database table model 
+// so Spring Data JPA knows which table to query
+import com.project.back_end.models.Admin;
 
-    // 1. Extend JpaRepository:
-//    - The repository extends JpaRepository<Admin, Long>, which gives it basic CRUD functionality.
-//    - The methods such as save, delete, update, and find are inherited without the need for explicit implementation.
-//    - JpaRepository also includes pagination and sorting features.
+// This imports JpaRepository which automatically gives us ready-made 
+// save, find, update, and delete database methods
+import org.springframework.data.jpa.repository.JpaRepository;
 
-// Example: public interface AdminRepository extends JpaRepository<Admin, Long> {}
+// This imports @Repository to tell Spring Boot that this interface 
+// talks directly to our MySQL database
+import org.springframework.stereotype.Repository;
 
-// 2. Custom Query Method:
-//    - **findByUsername**:
-//      - This method allows you to find an Admin by their username.
-//      - Return type: Admin
-//      - Parameter: String username
-//      - It will return an Admin entity that matches the provided username.
-//      - If no Admin is found with the given username, it returns null.
+// This annotation marks this interface as a 
+// Spring-managed database repository component
+@Repository
 
-// Example: public Admin findByUsername(String username);
+// Extending JpaRepository gives us full CRUD power for Admin entities with 
+// Long ID primary keys
+public interface AdminRepository extends JpaRepository<Admin, Long> {
 
-// 3. Add @Repository annotation:
-//    - The @Repository annotation marks this interface as a Spring Data JPA repository.
-//    - While it is technically optional (since JpaRepository is a part of Spring Data), it's good practice to include it for clarity.
-//    - Spring Data JPA automatically implements the repository, providing the necessary CRUD functionality.
+    // Automatically generates a SQL query to look up an Admin record matching the given username
+    Admin findByUsername(String username);
 
-// Example: @Repository
-//          public interface AdminRepository extends JpaRepository<Admin, Long> { ... }
-
+// Close the AdminRepository interface
 }

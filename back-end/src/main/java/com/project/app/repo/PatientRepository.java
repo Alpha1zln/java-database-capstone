@@ -1,29 +1,26 @@
+// This tells Java which folder package this repository file belongs to inside our backend project
 package com.project.back_end.repo;
 
-public interface PatientRepository {
-    // 1. Extend JpaRepository:
-//    - The repository extends JpaRepository<Patient, Long>, which provides basic CRUD functionality.
-//    - This allows the repository to perform operations like save, delete, update, and find without needing to implement these methods manually.
-//    - JpaRepository also includes features like pagination and sorting.
+// This imports our Patient database entity so Spring Data JPA knows which table to query
+import com.project.back_end.models.Patient;
 
-// Example: public interface PatientRepository extends JpaRepository<Patient, Long> {}
+// This imports JpaRepository which automatically provides CRUD operations like save, find, and delete
+import org.springframework.data.jpa.repository.JpaRepository;
 
-// 2. Custom Query Methods:
+// This imports @Repository to register this interface as a Spring Data JPA component
+import org.springframework.stereotype.Repository;
 
-//    - **findByEmail**:
-//      - This method retrieves a Patient by their email address.
-//      - Return type: Patient
-//      - Parameters: String email
+// Marks this interface as a Spring-managed repository for accessing Patient table data
+@Repository
 
-//    - **findByEmailOrPhone**:
-//      - This method retrieves a Patient by either their email or phone number, allowing flexibility for the search.
-//      - Return type: Patient
-//      - Parameters: String email, String phone
+// Extending JpaRepository gives us automatic CRUD functionality for Patient entities with Long IDs
+public interface PatientRepository extends JpaRepository<Patient, Long> {
 
-// 3. @Repository annotation:
-//    - The @Repository annotation marks this interface as a Spring Data JPA repository.
-//    - Spring Data JPA automatically implements this repository, providing the necessary CRUD functionality and custom queries defined in the interface.
+    // Automatically generates a SQL query to find one Patient by their registered email address
+    Patient findByEmail(String email);
 
+    // Automatically generates a SQL query to find a Patient matching either their email OR phone number
+    Patient findByEmailOrPhone(String email, String phone);
 
+// Close the PatientRepository interface
 }
-

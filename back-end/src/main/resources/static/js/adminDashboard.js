@@ -1,72 +1,243 @@
-/*
-  This script handles the admin dashboard functionality for managing doctors:
-  - Loads all doctor cards
-  - Filters doctors by name, time, or specialty
-  - Adds a new doctor via modal form
+// adminDashboard.js
+// This file is the brain of the Admin Dashboard.
+// It controls showing doctors, searching them, and adding new doctors.
 
+// We borrow helper tools from doctorServices to talk to our database
+// getDoctors grabs all doctors, saveDoctor adds a new one, filterDoctors searches them
+import { getDoctors, saveDoctor, filterDoctors } from './services/doctorServices.js';
 
-  Attach a click listener to the "Add Doctor" button
-  When clicked, it opens a modal form using openModal('addDoctor')
+// We borrow the openModal tool so we can open the popup form when adding a doctor
+import { openModal } from './components/modals.js';
 
+// We borrow the createDoctorCard tool which draws a neat card box for each doctor
+import { createDoctorCard } from './components/doctorCard.js';
 
-  When the DOM is fully loaded:
-    - Call loadDoctorCards() to fetch and display all doctors
+// We wait until the webpage finishes loading all its HTML elements
+// Once ready, we run our startup code inside this block
+document.addEventListener("DOMContentLoaded", () => {
 
+    // As soon as the page opens, we immediately fetch and show all doctor cards
+    loadDoctorCards();
 
-  Function: loadDoctorCards
-  Purpose: Fetch all doctors and display them as cards
+// End of the page load setup
+});
 
-    Call getDoctors() from the service layer
-    Clear the current content area
-    For each doctor returned:
-    - Create a doctor card using createDoctorCard()
-    - Append it to the content div
+// This main function calls the server to get all doctors and show them on screen
+export function loadDoctorCards() {
 
-    Handle any fetch errors by logging them
+    // Ask our backend server: "Please give me the list of all doctors"
+    getDoctors()
 
+        // When the server successfully answers back with the doctors list
+        .then(doctors => {
 
-  Attach 'input' and 'change' event listeners to the search bar and filter dropdowns
-  On any input change, call filterDoctorsOnChange()
+            // Find the main empty board on our webpage where cards are displayed
+            const contentDiv = document.getElementById("content");
 
+            // Wipe the board clean so we don't have any old cards lying around
+            contentDiv.innerHTML = "";
 
-  Function: filterDoctorsOnChange
-  Purpose: Filter doctors based on name, available time, and specialty
+            // Go through each doctor in the list one by one
+            doctors.forEach(doctor => {
 
-    Read values from the search bar and filters
-    Normalize empty values to null
-    Call filterDoctors(name, time, specialty) from the service
+                // Build a nice white card box with this doctor's details and buttons
+                const card = createDoctorCard(doctor);
 
-    If doctors are found:
-    - Render them using createDoctorCard()
-    If no doctors match the filter:
-    - Show a message: "No doctors found with the given filters."
+                // Pin this doctor's card onto our webpage board
+                contentDiv.appendChild(card);
 
-    Catch and display any errors with an alert
+            // Finished with this doctor, move to the next one
+            });
 
+        // Finished handling the server's doctor list
+        })
 
-  Function: renderDoctorCards
-  Purpose: A helper function to render a list of doctors passed to it
+        // If the internet broke or the server crashed, catch the problem here
+        .catch(error => {
 
-    Clear the content area
-    Loop through the doctors and append each card to the content area
+            // Print the error in the secret developer console logbook for debugging
+            console.error("Failed to load doctors:", error);
 
+        // End of error catch
+        });
 
-  Function: adminAddDoctor
-  Purpose: Collect form data and add a new doctor to the system
+// End of loadDoctorCards function
+}
 
-    Collect input values from the modal form
-    - Includes name, email, phone, password, specialty, and available times
+// Watch the search box: every time the admin types or deletes a letter, run our filter
+document.getElementById("searchBar").addEventListener("input", filterDoctorsOnChange);
 
-    Retrieve the authentication token from localStorage
-    - If no token is found, show an alert and stop execution
+// Watch the time dropdown: when the admin picks Morning (AM) or Afternoon (PM), run our filter
+document.getElementById("filterTime").addEventListener("change", filterDoctorsOnChange);
 
-    Build a doctor object with the form values
+// Watch the specialty dropdown: when the admin picks Heart, Skin, Bones, etc., run our filter
+document.getElementById("filterSpecialty").addEventListener("change", filterDoctorsOnChange);
 
-    Call saveDoctor(doctor, token) from the service
+// This function filters the doctors list whenever the admin types or changes dropdowns
+export function filterDoctorsOnChange() {
 
-    If save is successful:
-    - Show a success message
-    - Close the modal and reload the page
+    // Read the text typed in the search bar and remove accidental spaces from ends
+    const searchBar = document.getElementById("searchBar").value.trim();
 
-    If saving fails, show an error message
-*/
+    // Read which time option was chosen from the time dropdown (AM, PM, or empty)
+    const filterTime = document.getElementById("filterTime").value;
+
+    // Read which medical specialty was chosen from the specialty dropdown
+    const filterSpecialty = document.getElementById("filterSpecialty").value;
+
+    // If search text exists use it; if empty set to null so backend knows it is blank
+    const name = searchBar.length > 0 ? searchBar : null;
+
+    // If a time was picked use it; if empty set to null
+    const time = filterTime.length > 0 ? filterTime : null;
+
+    // If a specialty was picked use it; if empty set to null
+    const specialty = filterSpecialty.length > 0 ? filterSpecialty : null;
+
+    // Send the 3 choices to our server to get only the matching doctors
+    filterDoctors(name, time, specialty)
+
+        // When the server returns the filtered doctors list
+        .then(response => {
+
+            // Pull out the doctors array from the server's response package
+            const doctors = response.doctors;
+
+            // Find the board on our webpage where cards are shown
+            const contentDiv = document.getElementById("content");
+
+            // Wipe the board clean to prepare for the new filtered cards
+            contentDiv.innerHTML = "";
+
+            // Check if the server found at least one doctor matching our search
+            if (doctors && doctors.length > 0) {
+
+                // Loop through each matching doctor found
+                doctors.forEach(doctor => {
+
+                    // Draw a card for this matching doctor
+                    const card = createDoctorCard(doctor);
+
+                    // Pin the card onto our webpage board
+                    contentDiv.appendChild(card);
+
+                // Finished drawing this card
+                });
+
+            // If zero doctors matched what was typed or selected
+            } else {
+
+                // Show a friendly message on screen explaining no doctors matched
+                contentDiv.innerHTML = "<p>No doctors found with the given filters.</p>";
+
+            // End of matching check
+            }
+
+        // Finished handling filtered response
+        })
+
+        // If something went wrong while filtering (like lost connection)
+        .catch(error => {
+
+            // Log the error in the developer console
+            console.error("Failed to filter doctors:", error);
+
+            // Pop up an alert on screen telling the admin that filtering failed
+            alert("❌ An error occurred while filtering doctors.");
+
+        // End of filter error catch
+        });
+
+// End of filterDoctorsOnChange function
+}
+
+// We attach this function to window so the "Save" button in the popup form can call it
+window.adminAddDoctor = async function () {
+
+    // Use try-catch to safely handle any unexpected errors during adding
+    try {
+
+        // Read the doctor's full name from the popup form input box
+        const name = document.getElementById("doctorName").value.trim();
+
+        // Read the doctor's medical specialization from the popup dropdown
+        const specialty = document.getElementById("specialization").value;
+
+        // Read the doctor's email address from the popup form input box
+        const email = document.getElementById("doctorEmail").value.trim();
+
+        // Read the doctor's secret password from the popup password box
+        const password = document.getElementById("doctorPassword").value;
+
+        // Read the doctor's phone number from the popup mobile input box
+        const phone = document.getElementById("doctorPhone").value.trim();
+
+        // Find all the working hour checkboxes that the admin has checked
+        const checkedBoxes = document.querySelectorAll('input[name="availability"]:checked');
+
+        // Turn those checked boxes into a clean list of time strings (like ["09:00-10:00"])
+        const availableTimes = Array.from(checkedBoxes).map(cb => cb.value);
+
+        // Check if the admin forgot to fill in any of the required fields
+        if (!name || !specialty || !email || !password || !phone) {
+
+            // Show an alert reminding the admin to fill out everything
+            alert("Please fill in all required fields.");
+
+            // Stop here so we do not send empty data to the server
+            return;
+
+        // End of check
+        }
+
+        // Bundle all the doctor's information into a neat single package object
+        const doctorData = {
+            name,
+            specialty,
+            email,
+            password,
+            phone,
+            availableTimes
+        };
+
+        // Get the admin's secret login badge (JWT token) saved in the browser
+        const token = localStorage.getItem("token");
+
+        // Send the new doctor package and admin badge to the server and wait for reply
+        const result = await saveDoctor(doctorData, token);
+
+        // If the server tells us the doctor was successfully saved into the database
+        if (result && result.success) {
+
+            // Show a friendly green popup alert confirming the doctor was added
+            alert(result.message || "Doctor added successfully!");
+
+            // Hide the popup form window so we can see the dashboard again
+            document.getElementById("modal").style.display = "none";
+
+            // Reload the doctor cards so the brand new doctor appears immediately
+            loadDoctorCards();
+
+        // If the server rejected the doctor (for example, email already exists)
+        } else {
+
+            // Show the exact error message from the server to the admin
+            alert((result && result.message) ? result.message : "Failed to add doctor.");
+
+        // End of server response check
+        }
+
+    // If an unexpected crash happened during the process
+    } catch (error) {
+
+        // Print the error in the developer console
+        console.error("Error adding doctor:", error);
+
+        // Show a red warning alert on screen
+        alert("❌ An error occurred while adding doctor.");
+
+    // End of try-catch block
+    }
+
+// End of adminAddDoctor function
+};

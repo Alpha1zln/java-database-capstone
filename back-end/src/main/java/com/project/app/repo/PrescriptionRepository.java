@@ -1,21 +1,26 @@
+// This tells Java which folder package this repository file belongs to inside our backend project
 package com.project.back_end.repo;
 
-public interface PrescriptionRepository  {
-// 1. Extend MongoRepository:
-//    - The repository extends MongoRepository<Prescription, String>, which provides basic CRUD functionality for MongoDB.
-//    - This allows the repository to perform operations like save, delete, update, and find without needing to implement these methods manually.
-//    - MongoRepository is tailored for working with MongoDB, unlike JpaRepository which is used for relational databases.
+// This imports our Prescription document class stored inside our MongoDB NoSQL database
+import com.project.back_end.models.Prescription;
 
-// Example: public interface PrescriptionRepository extends MongoRepository<Prescription, String> {}
+// This imports MongoRepository which gives us built-in CRUD operations tailored for MongoDB collections
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-// 2. Custom Query Method:
+// This imports @Repository to mark this interface as a Spring Data database access component
+import org.springframework.stereotype.Repository;
 
-//    - **findByAppointmentId**:
-//      - This method retrieves a list of prescriptions associated with a specific appointment.
-//      - Return type: List<Prescription>
-//      - Parameters: Long appointmentId
-//      - MongoRepository automatically derives the query from the method name, in this case, it will find prescriptions by the appointment ID.
+// This imports List so we can return all prescription documents linked to an appointment
+import java.util.List;
 
+// Marks this interface as a Spring Data repository for MongoDB operations
+@Repository
 
+// Extending MongoRepository gives us automatic CRUD methods for Prescription documents with String ObjectIds
+public interface PrescriptionRepository extends MongoRepository<Prescription, String> {
+
+    // Automatically generates a MongoDB query to fetch all prescriptions tied to a given appointment ID
+    List<Prescription> findByAppointmentId(Long appointmentId);
+
+// Close the PrescriptionRepository interface
 }
-

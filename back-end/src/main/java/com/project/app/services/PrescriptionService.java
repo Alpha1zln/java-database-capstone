@@ -1,34 +1,128 @@
+// This tells Java which folder package this prescription service belongs to
 package com.project.back_end.services;
 
+// This imports our Prescription document class stored inside MongoDB
+import com.project.back_end.models.Prescription;
+
+// This imports PrescriptionRepository so we can save and look up prescriptions in MongoDB
+import com.project.back_end.repo.PrescriptionRepository;
+
+// This imports HttpStatus so we can return clean web status codes like 201 Created or 500 Error
+import org.springframework.http.HttpStatus;
+
+// This imports ResponseEntity so we can wrap both HTTP status codes and JSON data in our reply
+import org.springframework.http.ResponseEntity;
+
+// This imports @Service to tell Spring Boot this class holds business logic for prescriptions
+import org.springframework.stereotype.Service;
+
+// This imports HashMap to construct JSON key-value reply maps easily
+import java.util.HashMap;
+
+// This imports List so we can check existing prescriptions linked to an appointment
+import java.util.List;
+
+// This imports Map to define return types for JSON response messages
+import java.util.Map;
+
+// Marks this class as a Spring-managed business logic service for prescriptions
+@Service
+
+// Handles creating new prescriptions and retrieving existing prescriptions from MongoDB
 public class PrescriptionService {
-    
- // 1. **Add @Service Annotation**:
-//    - The `@Service` annotation marks this class as a Spring service component, allowing Spring's container to manage it.
-//    - This class contains the business logic related to managing prescriptions in the healthcare system.
-//    - Instruction: Ensure the `@Service` annotation is applied to mark this class as a Spring-managed service.
 
-// 2. **Constructor Injection for Dependencies**:
-//    - The `PrescriptionService` class depends on the `PrescriptionRepository` to interact with the database.
-//    - It is injected through the constructor, ensuring proper dependency management and enabling testing.
-//    - Instruction: Constructor injection is a good practice, ensuring that all necessary dependencies are available at the time of service initialization.
+    // Stores a reference to our MongoDB prescription database repository
+    private final PrescriptionRepository prescriptionRepository;
 
-// 3. **savePrescription Method**:
-//    - This method saves a new prescription to the database.
-//    - Before saving, it checks if a prescription already exists for the same appointment (using the appointment ID).
-//    - If a prescription exists, it returns a `400 Bad Request` with a message stating the prescription already exists.
-//    - If no prescription exists, it saves the new prescription and returns a `201 Created` status with a success message.
-//    - Instruction: Handle errors by providing appropriate status codes and messages, ensuring that multiple prescriptions for the same appointment are not saved.
+    // Constructor injection: Spring passes PrescriptionRepository automatically when creating this service
+    public PrescriptionService(PrescriptionRepository prescriptionRepository) {
 
-// 4. **getPrescription Method**:
-//    - Retrieves a prescription associated with a specific appointment based on the `appointmentId`.
-//    - If a prescription is found, it returns it within a map wrapped in a `200 OK` status.
-//    - If there is an error while fetching the prescription, it logs the error and returns a `500 Internal Server Error` status with an error message.
-//    - Instruction: Ensure that this method handles edge cases, such as no prescriptions found for the given appointment, by returning meaningful responses.
+        // Save the injected prescription repository into our field
+        this.prescriptionRepository = prescriptionRepository;
 
-// 5. **Exception Handling and Error Responses**:
-//    - Both methods (`savePrescription` and `getPrescription`) contain try-catch blocks to handle exceptions that may occur during database interaction.
-//    - If an error occurs, the method logs the error and returns an HTTP `500 Internal Server Error` response with a corresponding error message.
-//    - Instruction: Ensure that all potential exceptions are handled properly, and meaningful responses are returned to the client.
+    // Close the constructor
+    }
 
+    // Saves a new prescription into MongoDB after ensuring no duplicate exists for the same appointment
+    public ResponseEntity<Map<String, String>> savePrescription(Prescription prescription) {
 
+        // Create an empty map to build our JSON message response
+        Map<String, String> response = new HashMap<>();
+
+        // Wrap database work in try-catch to safely catch any MongoDB connection errors
+        try {
+
+            // Check MongoDB to see if a prescription already exists for this appointment ID
+            List<Prescription> existing = prescriptionRepository.findByAppointmentId(prescription.getAppointmentId());
+
+            // If a prescription was already created for this appointment, stop and reject duplicates
+            if (existing != null && !existing.isEmpty()) {
+
+                // Add a clear warning message explaining why we refused to save twice
+                response.put("message", "Prescription already exists for this appointment.");
+
+                // Return 400 Bad Request status along with the duplicate warning message
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+
+            // Close duplicate check
+            }
+
+            // Save the brand new prescription document into our MongoDB collection
+            prescriptionRepository.save(prescription);
+
+            // Put a friendly confirmation message into the response body
+            response.put("message", "Prescription saved");
+
+            // Return 201 Created status confirming the prescription was stored
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+
+        // Catch any unexpected database or server errors
+        } catch (Exception e) {
+
+            // Put a safe generic error message into the response body
+            response.put("message", "Error saving prescription: " + e.getMessage());
+
+            // Return 500 Internal Server Error status
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+
+        // Close try-catch block
+        }
+
+    // Close savePrescription
+    }
+
+    // Retrieves prescriptions associated with a specific appointment ID from MongoDB
+    public ResponseEntity<Map<String, Object>> getPrescription(Long appointmentId) {
+
+        // Create an empty map to hold the prescription details or error message
+        Map<String, Object> response = new HashMap<>();
+
+        // Wrap database lookup in try-catch to guard against unexpected server errors
+        try {
+
+            // Query MongoDB for all prescription documents matching this appointment ID
+            List<Prescription> prescriptions = prescriptionRepository.findByAppointmentId(appointmentId);
+
+            // Place the found prescriptions list inside the response map under key "prescription"
+            response.put("prescription", prescriptions);
+
+            // Return 200 OK status along with the retrieved prescription data
+            return ResponseEntity.status(HttpStatus.OK).body(response);
+
+        // Catch any MongoDB query exceptions
+        } catch (Exception e) {
+
+            // Put a clear error message into the response map
+            response.put("message", "Error retrieving prescription: " + e.getMessage());
+
+            // Return 500 Internal Server Error status
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+
+        // Close try-catch block
+        }
+
+    // Close getPrescription
+    }
+
+// Close the PrescriptionService class
 }

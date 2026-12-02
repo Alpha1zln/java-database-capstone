@@ -1,66 +1,140 @@
+// This tells Java which folder package this repository file belongs to inside our backend project
 package com.project.back_end.repo;
 
-public interface AppointmentRepository  {
+// This imports our Appointment database entity so Spring Data JPA knows which table to manage
+import com.project.back_end.models.Appointment;
 
-   // 1. Extend JpaRepository:
-//    - The repository extends JpaRepository<Appointment, Long>, which gives it basic CRUD functionality.
-//    - The methods such as save, delete, update, and find are inherited without the need for explicit implementation.
-//    - JpaRepository also includes pagination and sorting features.
+// This imports @Modifying to tell JPA that our custom query modifies data (INSERT, UPDATE, or DELETE)
+import org.springframework.data.jpa.repository.Modifying;
 
-// Example: public interface AppointmentRepository extends JpaRepository<Appointment, Long> {}
+// This imports @Query so we can write custom JPQL database search commands
+import org.springframework.data.jpa.repository.Query;
 
-// 2. Custom Query Methods:
+// This imports JpaRepository which gives us built-in save, find, and delete methods automatically
+import org.springframework.data.jpa.repository.JpaRepository;
 
-//    - **findByDoctorIdAndAppointmentTimeBetween**:
-//      - This method retrieves a list of appointments for a specific doctor within a given time range.
-//      - The doctor’s available times are eagerly fetched to avoid lazy loading.
-//      - Return type: List<Appointment>
-//      - Parameters: Long doctorId, LocalDateTime start, LocalDateTime end
-//      - It uses a LEFT JOIN to fetch the doctor’s available times along with the appointments.
+// This imports @Param to safely connect Java method arguments into our custom query placeholders
+import org.springframework.data.repository.query.Param;
 
-//    - **findByDoctorIdAndPatient_NameContainingIgnoreCaseAndAppointmentTimeBetween**:
-//      - This method retrieves appointments for a specific doctor and patient name (ignoring case) within a given time range.
-//      - It performs a LEFT JOIN to fetch both the doctor and patient details along with the appointment times.
-//      - Return type: List<Appointment>
-//      - Parameters: Long doctorId, String patientName, LocalDateTime start, LocalDateTime end
+// This imports @Repository so Spring Boot automatically implements and manages this database interface
+import org.springframework.stereotype.Repository;
 
-//    - **deleteAllByDoctorId**:
-//      - This method deletes all appointments associated with a particular doctor.
-//      - It is marked as @Modifying and @Transactional, which makes it a modification query, ensuring that the operation is executed within a transaction.
-//      - Return type: void
-//      - Parameters: Long doctorId
+// This imports @Transactional so delete or update operations either fully succeed or safely roll back
+import org.springframework.transaction.annotation.Transactional;
 
-//    - **findByPatientId**:
-//      - This method retrieves all appointments for a specific patient.
-//      - Return type: List<Appointment>
-//      - Parameters: Long patientId
+// This imports LocalDateTime so we can search appointments between specific start and end timestamps
+import java.time.LocalDateTime;
 
-//    - **findByPatient_IdAndStatusOrderByAppointmentTimeAsc**:
-//      - This method retrieves all appointments for a specific patient with a given status, ordered by the appointment time.
-//      - Return type: List<Appointment>
-//      - Parameters: Long patientId, int status
+// This imports List so database search methods can return multiple matching appointments
+import java.util.List;
 
-//    - **filterByDoctorNameAndPatientId**:
-//      - This method retrieves appointments based on a doctor’s name (using a LIKE query) and the patient’s ID.
-//      - Return type: List<Appointment>
-//      - Parameters: String doctorName, Long patientId
+// Marks this interface as a Spring Data JPA repository component for database access
+@Repository
 
-//    - **filterByDoctorNameAndPatientIdAndStatus**:
-//      - This method retrieves appointments based on a doctor’s name (using a LIKE query), patient’s ID, and a specific appointment status.
-//      - Return type: List<Appointment>
-//      - Parameters: String doctorName, Long patientId, int status
+// Extending JpaRepository gives us automatic CRUD methods for Appointment records with Long IDs
+public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
-//    - **updateStatus**:
-//      - This method updates the status of a specific appointment based on its ID.
-//      - Return type: void
-//      - Parameters: int status, long id
+    // Custom query that loads appointments for a doctor within a time window along with doctor and shift times in one trip
+    @Query("SELECT a FROM Appointment a LEFT JOIN FETCH a.doctor d LEFT JOIN FETCH d.availableTimes WHERE d.id = :doctorId AND a.appointmentTime BETWEEN :start AND :end")
 
-// 3. @Modifying and @Transactional annotations:
-//    - The @Modifying annotation is used to indicate that the method performs a modification operation (like DELETE or UPDATE).
-//    - The @Transactional annotation ensures that the modification is done within a transaction, meaning that if any exception occurs, the changes will be rolled back.
+    // Finds all appointments for one doctor between two timestamps (such as start and end of a day)
+    List<Appointment> findByDoctorIdAndAppointmentTimeBetween(
 
-// 4. @Repository annotation:
-//    - The @Repository annotation marks this interface as a Spring Data JPA repository.
-//    - Spring Data JPA automatically implements this repository, providing the necessary CRUD functionality and custom queries defined in the interface.
+            // Connects the doctor's ID number to the :doctorId placeholder in the query above
+            @Param("doctorId") Long doctorId,
 
+            // Connects the start timestamp to the :start placeholder in the query above
+            @Param("start") LocalDateTime start,
+
+            // Connects the end timestamp to the :end placeholder in the query above
+            @Param("end") LocalDateTime end
+
+    // Close findByDoctorIdAndAppointmentTimeBetween signature
+    );
+
+    // Custom query that fetches appointments for a doctor and matching patient name inside a time range in one query
+    @Query("SELECT a FROM Appointment a LEFT JOIN FETCH a.doctor d LEFT JOIN FETCH d.availableTimes LEFT JOIN FETCH a.patient p WHERE d.id = :doctorId AND LOWER(p.name) LIKE LOWER(CONCAT('%', :patientName, '%')) AND a.appointmentTime BETWEEN :start AND :end")
+
+    // Filters one doctor's appointments by partial case-insensitive patient name between two timestamps
+    List<Appointment> findByDoctorIdAndPatient_NameContainingIgnoreCaseAndAppointmentTimeBetween(
+
+            // Connects the doctor's ID number to :doctorId
+            @Param("doctorId") Long doctorId,
+
+            // Connects the typed patient name search word to :patientName
+            @Param("patientName") String patientName,
+
+            // Connects the start timestamp to :start
+            @Param("start") LocalDateTime start,
+
+            // Connects the end timestamp to :end
+            @Param("end") LocalDateTime end
+
+    // Close findByDoctorIdAndPatient_NameContainingIgnoreCaseAndAppointmentTimeBetween signature
+    );
+
+    // Tells Spring Data JPA that this custom query deletes rows rather than reading data
+    @Modifying
+
+    // Wraps the bulk delete in a safe database transaction so partial deletions never happen
+    @Transactional
+
+    // Deletes every appointment belonging to the given doctor ID before deleting the doctor account
+    @Query("DELETE FROM Appointment a WHERE a.doctor.id = :doctorId")
+
+    // Removes all appointments linked to a specific doctor from the database
+    void deleteAllByDoctorId(@Param("doctorId") Long doctorId);
+
+    // Automatically generates a query to fetch every appointment booked by a given patient ID
+    List<Appointment> findByPatientId(Long patientId);
+
+    // Automatically generates a query to get a patient's appointments with a given status, sorted earliest first
+    List<Appointment> findByPatient_IdAndStatusOrderByAppointmentTimeAsc(Long patientId, int status);
+
+    // Custom query searching a patient's appointments where the doctor's name partially matches regardless of letter case
+    @Query("SELECT a FROM Appointment a WHERE LOWER(a.doctor.name) LIKE LOWER(CONCAT('%', :doctorName, '%')) AND a.patient.id = :patientId")
+
+    // Finds all appointments for a patient matching a partial doctor name
+    List<Appointment> filterByDoctorNameAndPatientId(
+
+            // Connects the typed doctor name search string to :doctorName
+            @Param("doctorName") String doctorName,
+
+            // Connects the patient's ID number to :patientId
+            @Param("patientId") Long patientId
+
+    // Close filterByDoctorNameAndPatientId signature
+    );
+
+    // Custom query filtering a patient's appointments by both partial doctor name (ignoring case) and status code
+    @Query("SELECT a FROM Appointment a WHERE LOWER(a.doctor.name) LIKE LOWER(CONCAT('%', :doctorName, '%')) AND a.patient.id = :patientId AND a.status = :status")
+
+    // Finds a patient's appointments matching both a partial doctor name and a status code
+    List<Appointment> filterByDoctorNameAndPatientIdAndStatus(
+
+            // Connects the typed doctor name search string to :doctorName
+            @Param("doctorName") String doctorName,
+
+            // Connects the patient's ID number to :patientId
+            @Param("patientId") Long patientId,
+
+            // Connects the status code (e.g., 0 or 1) to :status
+            @Param("status") int status
+
+    // Close filterByDoctorNameAndPatientIdAndStatus signature
+    );
+
+    // Tells Spring Data JPA that this query modifies an existing row in the database
+    @Modifying
+
+    // Wraps the status update inside a safe database transaction
+    @Transactional
+
+    // Custom query to directly change the status code (e.g. Scheduled -> Completed) of one appointment
+    @Query("UPDATE Appointment a SET a.status = :status WHERE a.id = :id")
+
+    // Updates the appointment status for the matching appointment ID
+    void updateStatus(@Param("status") int status, @Param("id") long id);
+
+// Close the AppointmentRepository interface
 }

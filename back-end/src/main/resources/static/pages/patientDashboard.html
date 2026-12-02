@@ -1,63 +1,178 @@
 <!-- patientDashboard.html -->
+
+<!-- This line tells the web browser to treat this page as modern HTML5 standard -->
 <!DOCTYPE html>
+
+<!-- This opening tag starts our entire HTML document and specifies the language is English -->
 <html lang="en">
 
+<!-- The head section holds important settings, external styles, and background script files -->
 <head>
-    <meta charset="UTF-8">
-    <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.png" />
-    <title>PatientDashboard</title>
-    <link rel="stylesheet" href="../assets/css/adminDashboard.css">
-    <link rel="stylesheet" href="../assets/css/style.css">
-    <link rel="stylesheet" href="../assets/css/patientDashboard.css">
-    <script src="../js/render.js" defer></script>
-    <script src="../js/util.js" defer></script>
-    <script src="../js/components/header.js" defer></script>
-    <script src="../js/components/footer.js" defer></script>
-    <script type="module" src="../js/components/modals.js"></script>
+
+  <!-- This setting ensures all standard text, letters, and numbers display cleanly without errors -->
+  <meta charset="UTF-8">
+
+  <!-- This line sets the clinic logo icon shown in the browser tab at the very top -->
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.png" />
+
+  <!-- This sets the title shown on the browser tab when a patient visits this dashboard -->
+  <title>Hospital CMS - Patient Dashboard</title>
+
+  <!-- This connects the admin dashboard stylesheet for shared button and card layouts -->
+  <link rel="stylesheet" href="../assets/css/adminDashboard.css">
+
+  <!-- This connects the global stylesheet for standard colors, typography, and modal popups -->
+  <link rel="stylesheet" href="../assets/css/style.css">
+
+  <!-- This connects the patient dashboard stylesheet for booking overlays and specialty filters -->
+  <link rel="stylesheet" href="../assets/css/patientDashboard.css">
+
+  <!-- This loads the page navigation script that manages routing based on user login role -->
+  <script src="../js/render.js" defer></script>
+
+  <!-- This loads utility functions to store and read user roles from browser local storage -->
+  <script src="../js/util.js" defer></script>
+
+  <!-- This loads the top navigation header component to display login or logout buttons -->
+  <script src="../js/components/header.js" defer></script>
+
+  <!-- This loads the bottom footer component to display company info and helpful links -->
+  <script src="../js/components/footer.js" defer></script>
+
+  <!-- This loads the popup modal module to show login and appointment booking dialog boxes -->
+  <script type="module" src="../js/components/modals.js"></script>
+
+<!-- This marks the end of the head configuration section -->
 </head>
 
+<!-- The body section begins, and renderContent() ensures only allowed users stay on this page -->
 <body onload="renderContent()">
-    <div class="container">
-        <div class="wrapper">
-            <div id="header"></div>
-            <main class="main-content">
-                <input type="text" id="searchBar" class="searchBar" placeholder="Search Bar for custom output" />
-                <div class="filter-wrapper">
-                    <select class="filter-select" id="filterTime">
-                        <option value="">Sort by Time</option>
-                        <option value="AM">AM</option>
-                        <option value="PM">PM</option>
-                    </select>
-                    <select class="filter-select" id="filterSpecialty">
-                        <option value="">Filter by Specialty</option>
-                        <option value="Cardiologist">Cardiologist</option>
-                        <option value="Dermatologist">Dermatologist</option>
-                        <option value="Neurologist">Neurologist</option>
-                        <option value="Pediatrician">Pediatrician</option>
-                        <option value="Orthopedic">Orthopedic</option>
-                        <option value="Gynecologist">Gynecologist</option>
-                        <option value="Psychiatrist">Psychiatrist</option>
-                        <option value="Dentist">Dentist</option>
-                        <option value="Ophthalmologist">Ophthalmologist</option>
-                        <option value="Ent">ENT Specialist</option>
-                        <option value="Urologist">Urologist</option>
-                        <option value="Oncologist">Oncologist</option>
-                        <option value="Gastroenterologist">Gastroenterologist</option>
-                        <option value="General">General Physician</option>
-                    </select>
-                </div>
-                <div id="content"></div>
-            </main>
-            <div id="footer"></div>
+
+  <!-- This outer container wraps the entire page layout and preserves proper margins -->
+  <div class="container">
+
+    <!-- This flexbox wrapper aligns the top header, middle content, and bottom footer vertically -->
+    <div class="wrapper">
+
+      <!-- This empty box is where the dynamic navigation header is inserted by header.js -->
+      <div id="header"></div>
+
+      <!-- This main section contains all the patient-facing controls like search and doctor cards -->
+      <main class="main-content">
+
+        <!-- This search input lets patients type doctor names or keywords to filter doctor cards -->
+        <input type="text" id="searchBar" class="searchBar" placeholder="Search Bar for custom output" />
+
+        <!-- This wrapper container groups the time sorting and specialty filtering dropdown menus -->
+        <div class="filter-wrapper">
+
+          <!-- This dropdown lets patients filter doctors by their available shift: morning AM or evening PM -->
+          <select class="filter-select" id="filterTime">
+
+            <!-- Default option showing all doctors regardless of their work shift time -->
+            <option value="">Sort by Time</option>
+
+            <!-- Option to only show doctors available during morning hours -->
+            <option value="AM">AM</option>
+
+            <!-- Option to only show doctors available during afternoon and evening hours -->
+            <option value="PM">PM</option>
+
+          <!-- Closes the time filter dropdown -->
+          </select>
+
+          <!-- This dropdown lets patients filter doctors by their medical field of expertise -->
+          <select class="filter-select" id="filterSpecialty">
+
+            <!-- Default option showing doctors across all medical fields -->
+            <option value="">Filter by Specialty</option>
+
+            <!-- Heart specialist doctor option -->
+            <option value="Cardiologist">Cardiologist</option>
+
+            <!-- Skin specialist doctor option -->
+            <option value="Dermatologist">Dermatologist</option>
+
+            <!-- Brain and nervous system specialist doctor option -->
+            <option value="Neurologist">Neurologist</option>
+
+            <!-- Child and infant specialist doctor option -->
+            <option value="Pediatrician">Pediatrician</option>
+
+            <!-- Bone and joint specialist doctor option -->
+            <option value="Orthopedic">Orthopedic</option>
+
+            <!-- Women's health specialist doctor option -->
+            <option value="Gynecologist">Gynecologist</option>
+
+            <!-- Mental health specialist doctor option -->
+            <option value="Psychiatrist">Psychiatrist</option>
+
+            <!-- Teeth and oral health specialist doctor option -->
+            <option value="Dentist">Dentist</option>
+
+            <!-- Eye and vision specialist doctor option -->
+            <option value="Ophthalmologist">Ophthalmologist</option>
+
+            <!-- Ear, nose, and throat specialist doctor option -->
+            <option value="Ent">ENT Specialist</option>
+
+            <!-- Urinary system specialist doctor option -->
+            <option value="Urologist">Urologist</option>
+
+            <!-- Cancer specialist doctor option -->
+            <option value="Oncologist">Oncologist</option>
+
+            <!-- Digestive system specialist doctor option -->
+            <option value="Gastroenterologist">Gastroenterologist</option>
+
+            <!-- General routine health doctor option -->
+            <option value="General">General Physician</option>
+
+          <!-- Closes the specialty filter dropdown -->
+          </select>
+
+        <!-- Closes the filter wrapper container -->
         </div>
+
+        <!-- This container is dynamically populated with doctor profile cards created by doctorCard.js -->
+        <div id="content"></div>
+
+      <!-- Closes the main content section -->
+      </main>
+
+      <!-- This empty box is where the dynamic footer is inserted by footer.js -->
+      <div id="footer"></div>
+
+    <!-- Closes the vertical page wrapper -->
     </div>
-    <div id="modal" class="modal">
-        <div class="modal-content">
-            <span class="close" id="closeModal">&times;</span>
-            <div id="modal-body"></div>
-        </div>
+
+  <!-- Closes the outer page container -->
+  </div>
+
+  <!-- This popup modal dialog box is hidden until the user clicks login, signup, or booking -->
+  <div id="modal" class="modal">
+
+    <!-- This centered white box holds the actual popup form content on screen -->
+    <div class="modal-content">
+
+      <!-- This 'X' symbol button allows the patient to close the popup dialog at any time -->
+      <span class="close" id="closeModal">&times;</span>
+
+      <!-- This empty box is where the login or booking form HTML is dynamically injected -->
+      <div id="modal-body"></div>
+
+    <!-- Closes the white modal content box -->
     </div>
-    <script type="module" src="../js/patientDashboard.js" defer></script>
+
+  <!-- Closes the outer modal overlay -->
+  </div>
+
+  <!-- This module script loads the patient dashboard logic to fetch doctors, filter them, and handle bookings -->
+  <script type="module" src="../js/patientDashboard.js" defer></script>
+
+<!-- Closes the visible body section -->
 </body>
 
+<!-- Marks the complete end of the patient dashboard HTML document -->
 </html>

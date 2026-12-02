@@ -1,104 +1,112 @@
 <!-- index.html -->
-<!-- 
 
-Step-by-Step Explanation of `index.html`.
-This file allows users to select a role (Admin, Patient, Doctor) 
-and triggers modal-based login functionality.
+<!-- This line tells the web browser to treat this page as modern HTML5 standard -->
+<!DOCTYPE html>
 
-1. Label the File
+<!-- This opening tag starts our whole HTML web page and sets English as the primary language -->
+<html lang="en">
 
-   * Add a comment at the very top to identify the file as `index.html`. This helps developers stay organized.
+<!-- The head section stores settings, links, and background setup that are not shown as visual text on screen -->
+<head>
 
-2. Declare Document Type
+  <!-- This setting makes sure letters, numbers, and symbols in all languages display cleanly without errors -->
+  <meta charset="UTF-8">
 
-   * Use the declaration for HTML5 so browsers know how to render the page correctly.
+  <!-- This setting makes the webpage scale properly and look good on mobile phones, tablets, and computers -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-3. Start the HTML Document
+  <!-- This line sets the small clinic logo icon that you see inside the browser tab at the very top -->
+  <link rel="icon" type="image/svg+xml" href="./assets/images/logo/logo.png" />
 
-   * Begin the HTML structure and set the document language to English to improve accessibility and SEO `lang="en"`.
+  <!-- This line sets the title text that appears on the browser tab when this page is open -->
+  <title>Hospital CMS - Select Role</title>
 
-4. Head Section (Metadata and Resources)
+  <!-- This line links the landing page specific design rules like background image and center alignment -->
+  <link rel="stylesheet" href="./assets/css/index.css">
 
-   * Open the `<head>` section which contains settings and links that don’t show up visually.
+  <!-- This line links the global design rules shared across all pages like fonts, colors, and modal popups -->
+  <link rel="stylesheet" href="./assets/css/style.css">
 
-5. Set Character Encoding
+  <!-- This loads helper utility functions to save, read, and delete user login tokens in browser memory -->
+  <script src="./js/util.js" defer></script>
 
-   * Specify UTF-8 encoding to support most global characters and symbols.
+  <!-- This loads the page navigation logic to send users to the right dashboard after they pick a role -->
+  <script src="./js/render.js" defer></script>
 
-6. Set the Page Title
+  <!-- This loads the shared header component to dynamically build the navigation bar at the top -->
+  <script src="./js/components/header.js" defer></script>
 
-   * Give the page a name (e.g., "Select Role") that appears on the browser tab.
+  <!-- This loads the shared footer component to dynamically build the footer links at the bottom -->
+  <script src="./js/components/footer.js" defer></script>
 
-7. Add a Favicon
+  <!-- This loads the modal popup window code so login popups can open and close smoothly -->
+  <script type="module" src="./js/components/modals.js"></script>
 
-   * Link to an icon (like a logo) that will appear in the browser tab from the address `href="../assets/images/logo/Logo.png"`
+<!-- This closing tag marks the end of the head background setup section -->
+</head>
 
-8. Link Stylesheets
+<!-- The body section holds all visual content that users can see, read, and click on the screen -->
+<body>
 
-   * Add a page-specific stylesheet for layout and design.
-   * Also include a global stylesheet for shared site-wide styles.
+  <!-- This outer container box surrounds all content on the page to maintain clean page margins -->
+  <div class="container">
 
-   HINT:
-      `<link rel="stylesheet" href="../assets/css/index.css">`
-      `<link rel="stylesheet" href="../assets/css/style.css">`
+    <!-- This flexbox wrapper organizes the header, center content, and footer vertically from top to bottom -->
+    <div class="wrapper">
 
-9. Add JavaScript Files with `defer`
+      <!-- This empty box is where the top navigation header will be automatically inserted by header.js -->
+      <div id="header"></div>
 
-   * Link utility and rendering JavaScript files (e.g., `util.js`, `render.js`).
-   * Include scripts for rendering components like header and footer.
-   * Use the `defer` attribute so they load after the HTML is parsed.
+      <!-- This is the main center area where the user chooses whether they are Admin, Doctor, or Patient -->
+      <main class="main-content">
 
-   HINT:
-      `<script src="../js/util.js" defer></script>`
-      `<script src="../js/render.js" defer></script>`
-      `<script src="../js/components/header.js" defer></script>`
-      `<script src="../js/components/footer.js" defer></script>`
-      
-10. Close the Head and Open the Body
+        <!-- This big bold heading clearly asks visitors to choose their role in the clinic system -->
+        <h2>Select Your Role</h2>
 
-    * Wrap up metadata and begin the visible page content.
+        <!-- When an Admin clicks this button, it pops up the Admin login username and password form -->
+        <button id="adminLogin" class="dashboard-btn" onclick="openModal('adminLogin')">Admin</button>
 
-11. Create a Container
+        <!-- When a Doctor clicks this button, it pops up the Doctor login email and password form -->
+        <button id="doctorLogin" class="dashboard-btn" onclick="openModal('doctorLogin')">Doctor</button>
 
-    * Add a main container to hold all page elements and apply layout constraints.
+        <!-- When a Patient clicks this button, it directly opens the Patient Dashboard to view doctors -->
+        <button id="patientLogin" class="dashboard-btn" onclick="selectRole('patient')">Patient</button>
 
-12. Use a Wrapper for Structure
+      <!-- This closing tag marks the end of the central role selection area -->
+      </main>
 
-    * Inside the container, add a wrapper to group header, main, and footer sections logically.
+      <!-- This empty box is where the bottom footer links and copyright will be inserted by footer.js -->
+      <div id="footer"></div>
 
-13. Insert a Header Placeholder
+    <!-- This closing tag marks the end of the vertical wrapper container -->
+    </div>
 
-    * Add a `div` that will be dynamically filled by JavaScript with the site’s header.
+  <!-- This closing tag marks the end of the outer container -->
+  </div>
 
-14. Define the Main Section
+  <!-- This modal popup is hidden by default and only appears when Admin or Doctor login button is clicked -->
+  <div id="modal" class="modal">
 
-    * Use a semantic `<main>` tag to hold the central content of the page.
+    <!-- This white inner card box centers the login form on top of a dark dimmed background -->
+    <div class="modal-content">
 
-15. Add a Heading for Role Selection
+      <!-- This close button 'X' lets the user dismiss the login popup and return to the role selector -->
+      <span class="close" id="closeModal">&times;</span>
 
-    * Display a heading like “Select Your Role” to instruct users.
+      <!-- This empty box is dynamically filled with the actual input fields like email and password -->
+      <div id="modal-body"></div>
 
-16. Add Buttons for Roles
+    <!-- This closing tag marks the end of the inner modal card -->
+    </div>
 
-    * Create buttons for each role: Admin, Patient, and Doctor.
-    * Assign unique identifiers or `onclick` handlers to them as needed.
+  <!-- This closing tag marks the end of the dark background modal popup -->
+  </div>
 
-17. Insert a Footer Placeholder
+  <!-- This module script handles sending login credentials to the backend server after user clicks submit -->
+  <script type="module" src="./js/services/index.js" defer></script>
 
-    * Add a `div` that will be dynamically filled by JavaScript with the site’s footer.
+<!-- This closing tag marks the end of the visible body section -->
+</body>
 
-18. Create a Modal Structure
-
-    * Add a modal overlay for popups (like login forms).
-    * Include a close button and an inner container for dynamic content.
-
-19. Load Page-Specific Logic Module
-
-    * Use a `<script type="module">` tag to load the role selection logic (e.g., `index.js`).
-    * Ensure it’s deferred so it doesn’t block HTML rendering.
-
-20. Close the Body and HTML Tags
-
-    * Properly close all opened tags to complete the document structure.
-
- -->
+<!-- This closing tag marks the end of the entire HTML document -->
+</html>

@@ -1,101 +1,154 @@
 <!-- doctorDashboard.html -->
 
-<!-- 
-Step-by-Step Explanation of `doctorDashboard.html`
-This file defines the Doctor Dashboard interface, allowing doctors to view and manage their patient appointments, search records, and access patient prescriptions.
+<!-- Declare this document as modern HTML5 standard -->
+<!DOCTYPE html>
 
-1. Label the File
+<!-- Root HTML tag with Thymeleaf namespace for dynamic Spring Boot integration -->
+<html xmlns:th="http://www.thymeleaf.org">
 
-   * Add a comment at the top to identify the file as `doctorDashboard.html`.
+<!-- Head section containing non-visual settings, titles, stylesheets, and scripts -->
+<head>
 
-2. Declare the Document Type
+    <!-- Character encoding set to UTF-8 to display all letters, numbers, and symbols correctly -->
+    <meta charset="UTF-8">
 
-   * Use `<!DOCTYPE html>` to define the document as an HTML5 file for consistent behavior across modern browsers.
+    <!-- Small hospital logo icon shown in the browser tab, loaded dynamically via Thymeleaf -->
+    <link rel="icon" type="image/png" th:href="@{/assets/images/logo/logo.png}" />
 
-3. Begin the HTML Document with Thymeleaf Namespace
+    <!-- Browser tab title displayed at the top of the browser window -->
+    <title>Doctor Dashboard</title>
 
-   * The `<html>` tag includes `xmlns:th="http://www.thymeleaf.org"` to enable Thymeleaf-specific attributes used in Spring Boot applications.
+    <!-- Link to shared layout styles used across both admin and doctor dashboards -->
+    <link rel="stylesheet" th:href="@{/assets/css/adminDashboard.css}">
 
-4. Head Section – Metadata and Assets
+    <!-- Link to doctor-specific styles for tables, appointment rows, and date filters -->
+    <link rel="stylesheet" th:href="@{/assets/css/doctorDashboard.css}">
 
-   * Start the `<head>` section to include essential meta information, styles, and scripts.
+    <!-- Link to global site styling for typography, colors, buttons, and popups -->
+    <link rel="stylesheet" th:href="@{/assets/css/style.css}">
 
-5. Set Character Encoding
+    <!-- Script that checks if the doctor is logged in; defer lets HTML load first -->
+    <script th:src="@{/js/render.js}" defer></script>
 
-   * Use `<meta charset="UTF-8">` to support all text characters and prevent encoding issues.
+    <!-- Script providing general helper functions with deferred background loading -->
+    <script th:src="@{/js/util.js}" defer></script>
 
-6. Set the Favicon
+    <!-- Script that automatically builds and displays the top navigation bar -->
+    <script th:src="@{/js/components/header.js}" defer></script>
 
-   * Add a favicon using Thymeleaf pathing: 
-     `<link rel="icon" type="image/png" th:href="@{/assets/images/logo/logo.png}" />`
+    <!-- Script that automatically builds and displays the footer at the bottom -->
+    <script th:src="@{/js/components/footer.js}" defer></script>
 
-7. Set the Page Title
+    <!-- Module script for managing popup windows (like viewing prescriptions) -->
+    <script type="module" th:src="@{/js/components/modals.js}"></script>
 
-   * Title the page `"Doctor Dashboard"` to show it in the browser tab.
+<!-- Close the head configuration section -->
+</head>
 
-8. Link CSS Stylesheets
+<!-- Body tag that runs renderContent() on load to ensure only logged-in doctors enter -->
+<body onload="renderContent()">
 
-   * Include necessary CSS files:
-     - `adminDashboard.css` (for shared layout styles with admin interface)
-     - `doctorDashboard.css` (for doctor-specific styles)
-     - `style.css` (for general UI components)
+    <!-- Outer layout container box that centers content and limits width on wide screens -->
+    <div class="container">
 
-9. Link JavaScript Files (with `defer`)
+        <!-- Inner wrapper box that adds neat padding and borders around the dashboard -->
+        <div class="wrapper">
 
-   * Load scripts using Thymeleaf's `th:src` and `defer` attribute to prevent blocking rendering:
-     - `render.js` – Handles common rendering logic.
-     - `util.js` – Provides utility functions.
-     - `header.js` and `footer.js` – Dynamically inject header/footer.
-     - `doctorDashboard.js` – Contains dashboard logic for doctor functionality, loaded as a module.
+            <!-- Placeholder box where header.js injects the top navigation menu -->
+            <div id="header"></div>
 
-10. Close the Head and Begin the Body
+            <!-- Main content area holding the appointment search, date picker, and patient table -->
+            <div class="main-content">
 
-    * Begin the visible part of the webpage using `<body onload="renderContent()">`, which calls a JavaScript function after loading.
+                <!-- Search input box where the doctor can type a patient's name to filter the list -->
+                <input type="text" id="searchBar" class="searchBar" placeholder="Search Bar for custom output" />
 
-11. Create the Main Container
+                <!-- Toolbar container grouping the filter buttons and date selector together -->
+                <div class="filter-wrapper">
 
-    * Use `<div class="container">` to wrap all content and structure the page.
+                    <!-- Quick button that automatically sets the calendar to today's date with one click -->
+                    <button id="todayButton" class="today-btn">Today</button>
 
-12. Add a Wrapper for Page Content
+                    <!-- Calendar date input box allowing the doctor to choose any past or future day -->
+                    <input type="date" id="datePicker" class="date-picker" />
 
-    * Nest elements inside a `wrapper` div for structured layout control.
+                <!-- Close the filter toolbar container -->
+                </div>
 
-13. Insert a Header Placeholder
+                <!-- Main table displaying all appointments scheduled for the selected date -->
+                <table>
 
-    * Add `<div id="header"></div>` where the dynamic header will be injected.
+                    <!-- Table header section defining column titles -->
+                    <thead>
 
-14. Define the Main Content Area
+                        <!-- Row of column titles -->
+                        <tr>
 
-    * Use `<div class="main-content">` for the central section of the dashboard.
+                            <!-- Column title for the patient's unique hospital ID number -->
+                            <th>Patient ID</th>
 
-15. Add a Search Bar
+                            <!-- Column title for the patient's full name -->
+                            <th>Name</th>
 
-    * Include an input field with `id="searchBar"` for doctors to search patients or data:
-      ```html
-      <input type="text" id="searchBar" class="searchBar" placeholder="Search Bar for custom output" />
-      ```
+                            <!-- Column title for the patient's contact telephone number -->
+                            <th>Phone</th>
 
-16. Add Filter Controls
+                            <!-- Column title for the patient's email address -->
+                            <th>Email</th>
 
-    * Include a filter section:
-      - A button (`#todayButton`) to view today's appointments.
-      - A date picker (`#datePicker`) to select specific dates.
+                            <!-- Column title for the action button to write or view medical prescriptions -->
+                            <th>Prescription</th>
 
-17. Add a Patient Table
+                        <!-- Close the header row -->
+                        </tr>
 
-    * Display a table to list patient data:
-      - Headers: Patient ID, Name, Phone No., Email, and Prescription.
-      - Body: `<tbody id="patientTableBody"></tbody>` for dynamic content insertion.
+                    <!-- Close the table header section -->
+                    </thead>
 
-18. Insert a Footer Placeholder
+                    <!-- Dynamic table body where doctorDashboard.js inserts rows of patient appointments -->
+                    <tbody id="patientTableBody">
 
-    * Use `<div id="footer"></div>` to load a common footer via JavaScript.
+                    <!-- Close the dynamic table body -->
+                    </tbody>
 
-19. Close the Wrapper and Container
+                <!-- Close the appointment table -->
+                </table>
 
-    * Close `wrapper` and `container` divs to maintain structural integrity.
+            <!-- Close the main content area -->
+            </div>
 
-20. End the Body and HTML
+            <!-- Placeholder box where footer.js injects the dynamic page footer -->
+            <div id="footer"></div>
 
-    * Properly close the `<body>` and `<html>` tags to complete the document.
- -->
+        <!-- Close the inner wrapper box -->
+        </div>
+
+    <!-- Close the outer container box -->
+    </div>
+
+    <!-- Dimmed background overlay box for the popup modal window -->
+    <div id="modal" class="modal">
+
+        <!-- Centered white box holding the popup form or prescription details -->
+        <div class="modal-content">
+
+            <!-- Close button ('x') allowing the doctor to close the popup dialog at any time -->
+            <span class="close" id="closeModal">&times;</span>
+
+            <!-- Empty box where JavaScript dynamically injects prescription form content -->
+            <div id="modal-body"></div>
+
+        <!-- Close the white modal content box -->
+        </div>
+
+    <!-- Close the modal overlay box -->
+    </div>
+
+    <!-- Load the main JavaScript brain of the Doctor Dashboard to fetch and display appointments -->
+    <script type="module" th:src="@{/js/doctorDashboard.js}" defer></script>
+
+<!-- Close the visible body section -->
+</body>
+
+<!-- End of the HTML document -->
+</html>

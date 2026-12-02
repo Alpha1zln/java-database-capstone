@@ -1,30 +1,59 @@
+// This tells Java which folder package this login DTO file belongs to 
+// inside our backend project
 package com.project.back_end.DTO;
 
+// This defines our Login DTO class, 
+// a simple container that catches login credentials sent from the frontend
 public class Login {
+
+    // Stores the user's unique login ID (this will be an email for Doctor/Patient, 
+    // or a username for Admin)
+    private String identifier;
+
+    // Stores the secret password typed by the user when trying to sign in
+    private String password;
+
+    // Getter method that lets our login service read the user's identifier 
+    // (email or username)
+    public String getIdentifier() {
+
+        // Return the stored identifier string
+        return identifier;
+
+    // Close getIdentifier
+    }
+
+
+    // Setter method that lets Spring Boot automatically fill in the identifier 
+    // from incoming JSON login data
+    public void setIdentifier(String identifier) {
+
+        // Save the incoming identifier into this object
+        this.identifier = identifier;
+
+    // Close setIdentifier
+    }
+
+
+    // Getter method that lets our login service read the password typed 
+    // by the user
+    public String getPassword() {
+
+        // Return the stored password string
+        return password;
+
+    // Close getPassword
+    }
+
     
-// 1. 'email' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the email address used for logging into the system.
-//      - The email field is expected to contain a valid email address for user authentication purposes.
+    // Setter method that lets Spring Boot automatically fill in the password from incoming JSON login data
+    public void setPassword(String password) {
 
-// 2. 'password' field:
-//    - Type: private String
-//    - Description:
-//      - Represents the password associated with the email address.
-//      - The password field is used for verifying the user's identity during login.
-//      - It is generally hashed before being stored and compared during authentication.
+        // Save the incoming password into this object
+        this.password = password;
 
-// 3. Constructor:
-//    - No explicit constructor is defined for this class, as it relies on the default constructor provided by Java.
-//    - This class can be initialized with setters or directly via reflection, as per the application's needs.
+    // Close setPassword
+    }
 
-// 4. Getters and Setters:
-//    - Standard getter and setter methods are provided for both 'email' and 'password' fields.
-//    - The 'getEmail()' method allows access to the email value.
-//    - The 'setEmail(String email)' method sets the email value.
-//    - The 'getPassword()' method allows access to the password value.
-//    - The 'setPassword(String password)' method sets the password value.
-
-
+// Close the Login class
 }
