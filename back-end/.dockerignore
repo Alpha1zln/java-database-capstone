@@ -1,0 +1,10 @@
+# Skip pre-built local target folder so Docker builds fresh inside the container
+target/
+
+# Skip local documentation notes from being copied into the Docker build image
+docs_bknd/
+
+# Skip Git history and IDE folders to keep Docker builds fast and clean
+.git/
+.vscode/
+.idea/

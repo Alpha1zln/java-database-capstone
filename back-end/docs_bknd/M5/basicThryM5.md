@@ -63,3 +63,12 @@
   * `@PathVariable`: Extracts dynamic values directly from URL path templates (`/{id}/{token}`).
   * `@Valid`: Activates JSR-380 Bean Validation (`@NotNull`, `@Email`, `@Pattern`, `@Future`) on incoming request bodies prior to controller execution.
 * **`@RestControllerAdvice` + `@ExceptionHandler`:** Centralizes validation error handling (`MethodArgumentNotValidException`) across every REST controller, converting field failures into clean `400 Bad Request` JSON responses instead of ugly stack traces.
+
+---
+
+## 8. Docker & Multi-Stage Builds (Unit 2)
+* **Image vs Container (Simple):** A **Docker Image** is like a frozen recipe/blueprint box; a **Docker Container** is the live running kitchen created from that recipe box.
+* **Multi-Stage Build:**
+  * **Stage 1 (`builder`):** Uses full Maven + JDK (tools needed to build code into a `.jar` file).
+  * **Stage 2 (final image):** Copies ONLY `app.jar` into a slim JRE (Java runner only), leaving heavy Maven tools behind so the final image is small, fast, and safer.
+* **Best Practices:** Use `.dockerignore`, pin exact image versions, avoid running as `root` in production, and inject secrets/DB URLs using environment variables (`-e`) at runtime.

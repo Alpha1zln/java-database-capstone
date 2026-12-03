@@ -749,7 +749,96 @@ ImplM5.md & basicThryM5.md	✅ Updated	Added Controllers & @RestControllerAdvice
 ---------------------------------------------------------------------
 ---------------------------------------------------------------------
 
+# 3- CH3- UNIT 2 - M5
 
+I have created Dockerfile and .dockerignore inside back-end/ (with simple layman comments above every line), and updated ImplM5.md and basicThryM5.md.
+
+(Note: I checked docker --version on your PC — Docker Desktop isn't installed yet, so once you install Docker after watching the Apna College Docker video, all the commands below will work right away!)
+
+🐳 Docker Steps Explained Simply (Module 5 — Unit 2)
+🌟 First: What is Docker? (Image vs. Container)
+🛋️ Layman Language: Think of a Tiffin Box (Lunchbox) that packs your whole meal, spoon, and napkin together so it tastes identical whether you open it at home, in an office, or on a train.
+Dockerfile: The written recipe card saying how to pack the box.
+Docker Image: The packed sealed lunchbox created from that recipe.
+Docker Container: When you actually open and eat/run that lunchbox on a computer.
+💻 Simple Technical Language: Docker packages your Spring Boot code, Java version, and libraries into one portable Image. When you run that image, it starts a Container — an isolated mini-environment that runs identically on Windows, Mac, Linux, or cloud servers.
+👔 Interview (IVW) Simple Language: "Docker solves the 'it works on my machine' problem by packaging the app and its runtime (Java tools needed to run it) into a lightweight, portable container (an isolated running box) that behaves the exact same way everywhere."
+📦 Step 1: Multi-Stage Dockerfile Line-by-Line
+
+Why 2 Stages (Multi-Stage Build)?
+
+🛋️ Layman: Imagine building a dining table. You need a big noisy workshop with saws, glue, and wood scraps (Stage 1). Once the table (app.jar) is finished, you leave the saws and sawdust behind and carry only the finished table into your clean dining room (Stage 2).
+🔹 Stage 1: The Builder Workshop (Compile Code into .jar)
+dockerfile
+FROM maven:3.9.9-eclipse-temurin-17 AS builder
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package -DskipTests
+🛋️ Layman Language:
+FROM maven... AS builder: Rent a temporary workshop named "builder" that already has Maven and Java 17.
+WORKDIR /app: Walk into a clean folder called /app inside that workshop.
+COPY pom.xml . & COPY src ./src: Bring in our shopping list (pom.xml) and our Java/HTML code (src).
+RUN mvn clean package -DskipTests: Build the whole project and pack it into one runnable file (back-end-0.0.1-SNAPSHOT.jar), skipping tests for speed.
+💻 Simple Technical Language: Uses a JDK + Maven base image aliased as builder. Copies pom.xml before src/ (so Docker caches downloaded dependencies cleanly on rebuilds) and compiles the packaged Spring Boot .jar inside /app/target/.
+👔 Interview (IVW) Simple Language: "Stage 1 compiles and packages (bundles) the Spring Boot project into an executable .jar file using a Maven + JDK image, while copying pom.xml first to cache (save for reuse) Maven libraries across builds."
+🔹 Stage 2: The Clean Dining Room (Only Run the .jar)
+dockerfile
+FROM eclipse-temurin:17.0.15_6-jre
+WORKDIR /app
+COPY --from=builder /app/target/back-end-0.0.1-SNAPSHOT.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+🛋️ Layman Language:
+FROM eclipse-temurin:...-jre: Throw away the noisy workshop and open a tiny, lightweight room that has only Java Runner (JRE) (no Maven, no source code!).
+COPY --from=builder ... app.jar: Carry ONLY the finished .jar file from Stage 1 into this tiny room and name it app.jar.
+EXPOSE 8080: Put a sign on the door saying "Visitors come in through port 8080."
+ENTRYPOINT ["java", "-jar", "app.jar"]: As soon as the box turns on, automatically run java -jar app.jar.
+💻 Simple Technical Language: Switches to a smaller JRE-only base image, copies only the built .jar artifact from the builder stage, documents port 8080, and sets the startup command. This dramatically shrinks final image size and removes unused build tools.
+👔 Interview (IVW) Simple Language: "Stage 2 uses a lightweight JRE-only image (only runs Java, cannot compile code) and copies just the built app.jar from Stage 1, cutting image size and reducing attack surface (fewer unused tools for hackers to exploit)."
+🛠️ Step 2 & Step 3: Build, Run & Open in Browser
+
+Run inside back-end/ (where Dockerfile lives):
+
+powershell
+# 1. Build the Docker Image from Dockerfile (the "." means current folder)
+docker build -t smart-clinic-backend .
+# 2. Start a running Container from that Image
+docker run -d -p 8080:8080 --name smart-clinic smart-clinic-backend
+🛋️ Layman Language:
+docker build -t smart-clinic-backend .: Reads your Dockerfile recipe in the current folder (.) and bakes a ready-to-run image box named smart-clinic-backend.
+docker run: Starts the container:
+-d: Runs quietly in the background (doesn't lock your terminal).
+-p 8080:8080: Connects your laptop's port 8080 (host) ➡️ container's port 8080. That is why opening http://localhost:8080 in Chrome shows the app!
+--name smart-clinic: Gives this running container an easy nickname (smart-clinic).
+💻 Simple Technical Language: docker build -t tags and creates the image from the local build context. docker run -d -p 8080:8080 launches it in detached (background) mode with port forwarding from host 8080 to container 8080.
+👔 Interview (IVW) Simple Language: "docker build creates a layered image from the Dockerfile, and docker run -d -p 8080:8080 starts an isolated container in detached mode (background) mapping host traffic on port 8080 straight into the container."
+
+💡 Important Real-World Tip when Running Locally with Docker:
+Inside a Docker container, localhost means inside the container itself — NOT your Windows laptop where MySQL (3306) and MongoDB (27017) live! When running locally on Windows/Mac Docker Desktop, you point the container to your laptop using host.docker.internal via -e environment flags:
+
+powershell
+docker run -d -p 8080:8080 --name smart-clinic `
+  -e SPRING_DATASOURCE_URL="jdbc:mysql://host.docker.internal:3306/cms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" `
+  -e SPRING_DATA_MONGODB_URI="mongodb://root:db1234@host.docker.internal:27017/prescriptions?authSource=admin" `
+  smart-clinic-backend
+☁️ Step 4: Push to Docker Hub (Cloud Storage for Images)
+powershell
+# 1. Put your Docker Hub username label on the image
+docker tag smart-clinic-backend your-docker-username/smart-clinic-backend:latest
+# 2. Sign in to your Docker Hub account
+docker login
+# 3. Upload the image to Docker Hub
+docker push your-docker-username/smart-clinic-backend:latest
+🛋️ Layman Language: Just like GitHub stores your code online so you or a server can download it anytime, Docker Hub stores your packed Docker Images online! First you put your username sticker on the box (tag), log in (login), and upload it (push).
+💻 Simple Technical Language: Tags the local image with <username>/<repo>:<tag> format required by Docker Hub, authenticates via CLI, and uploads image layers so CI/CD servers or cloud hosts can docker pull and deploy it.
+👔 Interview (IVW) Simple Language: "Pushing tagged images to a container registry (like Docker Hub) decouples build servers from deployment servers, allowing CI/CD pipelines (automated test-and-deploy workflows) to deploy the exact tested artifact."
+🛡️ Step 5: Docker Best Practices (Quick Summary)
+Smaller Images: Use multi-stage builds and slim/JRE images instead of full JDKs.
+.dockerignore: Skip heavy/unnecessary folders (target/, .git/, docs_bknd/) so Docker doesn't waste time copying them (just like .gitignore!).
+Security: Don't pass hardcoded passwords inside Dockerfile; inject DB URLs/secrets at runtime via environment variables (-e), avoid root user in production, and pin exact version tags (like 17.0.15_6-jre instead of latest).
+
+Ready whenever you want to paste the final CI (Continuous Integration) unit of Module 5!
 
 
 ---------------------------------------------------------------------
@@ -760,6 +849,109 @@ ImplM5.md & basicThryM5.md	✅ Updated	Added Controllers & @RestControllerAdvice
 
 ---------------------------------------------------------------------
 ---------------------------------------------------------------------
+# DOCKER INSTRUCTIONS
+
+PS 
+- wsl --status
+F:\7-proj\smart_clinic_proj_coursera\smart_clinic_baseCode_proj\java-database-capstone\back-end> wsl --status
+Default Distribution: Ubuntu
+Default Version: 2
+WSL1 is not supported with your current machine configuration.
+Please enable the "Windows Subsystem for Linux" optional component to use WSL1.
+PS 
+
+- docker --version
+F:\7-proj\smart_clinic_proj_coursera\smart_clinic_baseCode_proj\java-database-capstone\back-end> docker --version
+Docker version 29.10.1, build c48360f
+PS 
+
+- 
+F:\7-proj\smart_clinic_proj_coursera\smart_clinic_baseCode_proj\java-database-capstone\back-end> docker run hello-world
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+
+- docker build -t smart-clinic-backend .
+ F:\7-proj\smart_clinic_proj_coursera\smart_clinic_baseCode_proj\java-database-capstone\back-end> docker build -t smart-clinic-backend .
+ ```
+[+] Building 310.6s (16/16) FINISHED                                                      docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                      0.1s
+ => => transferring dockerfile: 1.67kB                                                                    0.0s
+ => [internal] load metadata for docker.io/library/eclipse-temurin:17.0.15_6-jre                          5.1s
+ => [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-17                         4.6s
+ => [auth] library/maven:pull token for registry-1.docker.io                                              0.0s
+ => [auth] library/eclipse-temurin:pull token for registry-1.docker.io                                    0.0s
+ => [internal] load .dockerignore                                                                         0.1s
+ => => transferring context: 317B                                                                         0.0s
+ => [builder 1/5] FROM docker.io/library/maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477  206.1s
+ => => resolve docker.io/library/maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d  0.0s
+ => => sha256:955067be877db9298a5676257b42553507c2cf1129b9e626033e2d48c33577e7 155B / 155B                0.5s
+ => => sha256:2d56ad71dc3b91726c3f2ceaa3a5917bddafd133435af8f5b444a4f3e690492b 359B / 359B                0.8s
+ => => sha256:3fa0bcda0f1da02f4ec2a7978b9d08b534ab12742726582ba3908e70f0329ffc 848B / 848B                0.8s
+ => => sha256:e778c13590fd085adef1b77b7188d40026e1c681d1b51f982519a3cc79faa4c5 9.17MB / 9.17MB           51.8s
+ => => sha256:ddcf5fb2d06ceba3ca7015c4e844c4ff884ef85f4b22be6bde29e1c3a9b5be67 22.54MB / 22.54MB         44.8s
+ => => sha256:d9815e77b54f33dbcd213d596eeaad209e5255afa9c22666ba991c8c1daf1211 2.28kB / 2.28kB            0.9s
+ => => sha256:c70eff9bffbbfe89f4317fcbc629c8b55f368a6376f739f347d783caf8d2fe79 160B / 160B                0.9s
+ => => sha256:b61b7669ae30b45ca88696ba9b505614969b7b22fcfbc0131aafe11a21cf6028 144.65MB / 144.65MB      140.1s
+ => => sha256:7bbafedfaf521e89144400b08c3dbacde18a658508d1b700f2b98bf123959ebe 22.95MB / 22.95MB         46.6s
+ => => sha256:d9d352c11bbd3880007953ed6eec1cbace76898828f3434984a0ca60672fdf5a 29.72MB / 29.72MB         47.4s
+ => => extracting sha256:d9d352c11bbd3880007953ed6eec1cbace76898828f3434984a0ca60672fdf5a                 0.6s
+ => => extracting sha256:7bbafedfaf521e89144400b08c3dbacde18a658508d1b700f2b98bf123959ebe                 0.4s
+ => => extracting sha256:b61b7669ae30b45ca88696ba9b505614969b7b22fcfbc0131aafe11a21cf6028                 1.1s
+ => => extracting sha256:c70eff9bffbbfe89f4317fcbc629c8b55f368a6376f739f347d783caf8d2fe79                 0.0s
+ => => extracting sha256:d9815e77b54f33dbcd213d596eeaad209e5255afa9c22666ba991c8c1daf1211                 0.0s
+ => => extracting sha256:ddcf5fb2d06ceba3ca7015c4e844c4ff884ef85f4b22be6bde29e1c3a9b5be67                 0.4s
+ => => extracting sha256:e778c13590fd085adef1b77b7188d40026e1c681d1b51f982519a3cc79faa4c5                 0.1s
+ => => extracting sha256:3fa0bcda0f1da02f4ec2a7978b9d08b534ab12742726582ba3908e70f0329ffc                 0.0s
+ => => extracting sha256:2d56ad71dc3b91726c3f2ceaa3a5917bddafd133435af8f5b444a4f3e690492b                 0.0s
+ => => extracting sha256:955067be877db9298a5676257b42553507c2cf1129b9e626033e2d48c33577e7                 0.0s
+ => [stage-1 1/3] FROM docker.io/library/eclipse-temurin:17.0.15_6-jre@sha256:e46d19ca8758322d37a4f2615  94.9s
+ => => resolve docker.io/library/eclipse-temurin:17.0.15_6-jre@sha256:e46d19ca8758322d37a4f26150d63e5038  0.0s
+ => => sha256:0fa986081a98865ee740d0e059a5c3e2226804269576e5087e690173f10b1dcd 2.28kB / 2.28kB            1.2s
+ => => sha256:07b3f1f920d062c338f6a28468ea0cf04faab335ed2b6d0c67f9e5fd042be949 159B / 159B                1.5s
+ => => sha256:68c52590ddd5fdcff72264b5e9edf6a265e9da8d5c3e23f038811cecff5026ea 46.96MB / 46.96MB         93.9s
+ => => sha256:55035e41390b85f5bd39b045277f50a1f5060b62ecafbe415dabcc696667c786 16.97MB / 16.97MB         62.0s
+ => => sha256:32f112e3802cadcab3543160f4d2aa607b3cc1c62140d57b4f5441384f40e927 29.72MB / 29.72MB         81.0s
+ => => extracting sha256:32f112e3802cadcab3543160f4d2aa607b3cc1c62140d57b4f5441384f40e927                 0.6s
+ => => extracting sha256:55035e41390b85f5bd39b045277f50a1f5060b62ecafbe415dabcc696667c786                 0.4s
+ => => extracting sha256:68c52590ddd5fdcff72264b5e9edf6a265e9da8d5c3e23f038811cecff5026ea                 0.7s
+ => => extracting sha256:07b3f1f920d062c338f6a28468ea0cf04faab335ed2b6d0c67f9e5fd042be949                 0.0s
+ => => extracting sha256:0fa986081a98865ee740d0e059a5c3e2226804269576e5087e690173f10b1dcd                 0.0s
+ => [internal] load build context                                                                         0.2s
+ => => transferring context: 790.94kB                                                                     0.1s
+ => [stage-1 2/3] WORKDIR /app                                                                            0.4s
+ => [builder 2/5] WORKDIR /app                                                                            0.2s
+ => [builder 3/5] COPY pom.xml .                                                                          0.0s
+ => [builder 4/5] COPY src ./src                                                                          0.0s
+ => [builder 5/5] RUN mvn clean package -DskipTests                                                      96.9s
+ => [stage-1 3/3] COPY --from=builder /app/target/back-end-0.0.1-SNAPSHOT.jar app.jar                     0.1s
+ => exporting to image                                                                                    1.7s
+ => => exporting layers                                                                                   1.3s
+ => => exporting manifest sha256:fac9c26bac9932dfba8fe4f881791dc5a6e72d3b325cebf4bd0710b8c8a1b40c         0.0s
+ => => exporting config sha256:b5784eccfbc95d256aab7502bf688a6304541265654d62104b9f0164002ce5b9           0.0s
+ => => exporting attestation manifest sha256:37b2f2a350042e462b5f68594e1c2d3445aaa75b363094854c150db6dfe  0.0s
+ => => exporting manifest list sha256:cc424c8ab46f6f3b184170a75ee4dc4a35798e5cbcbccdb28d31a79415e5bfc5    0.0s
+ => => naming to docker.io/library/smart-clinic-backend:latest                                            0.0s
+ => => unpacking to docker.io/library/smart-clinic-backend:latest                                         0.3s
+```
+
+
+
+
+
 
 
 
@@ -767,7 +959,100 @@ ImplM5.md & basicThryM5.md	✅ Updated	Added Controllers & @RestControllerAdvice
 ---------------------------------------------------------------------
 ---------------------------------------------------------------------
 
+Here is the easiest step-by-step way to install Docker on Windows, verify it, and check your Smart Clinic app running inside Docker:
 
+## 🛠️ Step 1: Check WSL 2 (Needed by Docker on Windows)
+
+Open PowerShell as Administrator (Win + X → Terminal Admin) and run:
+powershell
+- wsl --status
+
+If it says WSL 2 is installed → move straight to Step 2.
+If it says WSL is not installed → run this single command and restart your PC:
+powershell
+- wsl --install
+
+## 📦 Step 2: Install Docker Desktop for Windows
+
+Choose either Method A (fastest) or Method B:
+
+Method A — One-line install in PowerShell:
+powershell
+- winget install Docker.DockerDesktop
+
+Method B — Website download:
+Download Docker Desktop for Windows (AMD64) from: https://www.docker.com/products/docker-desktop/
+
+Double-click the installer (keep "Use WSL 2 instead of Hyper-V" checked).
+Restart your PC if asked, then open Docker Desktop from the Start Menu and wait ~30 seconds until the bottom-left whale icon turns green (Engine running).
+
+## ✅ Step 3: Verify Docker Is Installed & Working
+
+Open a new VS Code Terminal (PowerShell) and run:
+powershell
+- docker --version
+
+- docker run hello-world
+
+Expected output:
+Docker version 27.x.x...
+"Hello from Docker! This message shows that your installation appears to be working correctly."
+
+
+## 🐳 Step 4: Build & Run Smart Clinic Inside Docker
+
+⚠️ Important: First stop any normal mvn spring-boot:run running on port 8080 (Ctrl + C in terminal) so port 8080 is free for Docker!
+
+Run these commands inside your back-end folder:
+powershell
+
+### 1. Go to the folder where Dockerfile & pom.xml live
+cd F:\7-proj\smart_clinic_proj_coursera\smart_clinic_baseCode_proj\java-database-capstone\back-end
+
+### 2. Build the Docker Image (takes ~1-2 min the first time)
+- docker build -t smart-clinic-backend .
+
+### 3. Run the Docker Container pointing to your Windows laptop's MySQL & MongoDB
+```
+docker run -d -p 8080:8080 --name smart-clinic `
+  -e SPRING_DATASOURCE_URL="jdbc:mysql://host.docker.internal:3306/cms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" `
+  -e SPRING_DATA_MONGODB_URI="mongodb://root:db1234@host.docker.internal:27017/prescriptions?authSource=admin" `
+  smart-clinic-backend
+```
+
+💡 One-Time MySQL Permission Note (Found on Your System):
+Right now your local MySQL root user only allows localhost (not Docker container IP addresses). If docker logs smart-clinic shows Access denied for user 'root'@'...', run this once in MySQL to allow Docker to connect:
+
+powershell
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p1234 -e "CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY '1234'; GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION; FLUSH PRIVILEGES;"
+
+
+
+## 🔍 Step 5: Check the Output of Docker (CLI + Browser)
+
+Check running containers in Terminal:
+powershell
+- docker ps
+
+You will see smart-clinic listed with status Up ... and 0.0.0.0:8080->8080/tcp.
+
+Watch the live Spring Boot console logs inside Docker:
+powershell
+- docker logs -f smart-clinic
+
+Wait until you see: Started BackEndApplication in X.XXX seconds (press Ctrl + C to exit watching logs — container stays running!).
+
+Check in Browser:
+UI Home Page: 
+- http://localhost:8080
+Health API: http://localhost:8080/actuator/health ({"status":"UP"})
+
+
+### Useful Daily Commands to Stop / Remove Later:
+powershell
+- docker stop smart-clinic      # Pause/stop the container
+- docker start smart-clinic     # Start it again anytime
+- docker rm -f smart-clinic     # Delete the container completely
 
 
 ---------------------------------------------------------------------

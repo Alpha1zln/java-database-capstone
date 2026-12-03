@@ -252,27 +252,42 @@ git push -u origin branchNew 	// push to branch
 
 
 -----------------
+***************************************
 
+# Easiest Way to Start Both Databases (No Admin Terminal Needed)
+# MYSQL START PROCESS
+
+$## Press Win + R on your keyboard.
+- Win + R 
+
+$$ Type services.msc and press Enter (click Yes if Windows asks permission).
+- services.msc
+
+#$## Scroll down, find MySQL80 (or MySQL...), right-click → Start. 
+(Tip: To make it auto-start after future reboots, right-click → Properties → change Startup type to Automatic → OK.)
+```
+$$ Also find MongoDB Server (MongoDB), right-click → Start (and set to Automatic if you like).
+```
 
 **************************************************
-
+# mysql
 ^^ Here are the exact step-by-step commands for MySQL, formatted just like your PostgreSQL example:
 Step: Open MySQL and create the new database
 
 
 1. Open MySQL CLI from Terminal / Command Prompt
 bash
-//	   mysql -u root -p
+-	   mysql -u root -p
 (Press Enter, then type your MySQL root password and press Enter)
 
 
 
 2. Once inside MySQL (mysql> prompt):
 sql
--- 1. Create the new database for Smart Clinic
-// 	CREATE DATABASE cms;
--- (Or recommended safe practice: only create if it doesn't already exist)
-//   	CREATE DATABASE IF NOT EXISTS cms;
+1. Create the new database for Smart Clinic
+-- 	CREATE DATABASE cms;
+ (Or recommended safe practice: only create if it doesn't already exist)
+--   	CREATE DATABASE IF NOT EXISTS cms;
 
 
 
@@ -294,31 +309,104 @@ SELECT DATABASE();
 
 
 **
-💡 Quick Comparison Cheat Sheet: 			PostgreSQL vs MySQL
-
-Action				PostgreSQL (psql)		MySQL (mysql)
-Login to CLI			psql -U postgres		mysql -u root -p
-Create Database			CREATE DATABASE cms;		CREATE DATABASE cms;
-List Databases			\l or \list			SHOW DATABASES;
-Connect 			/ Switch DB			\c cms	USE cms;
-Check Current DB		Look at prompt (cms=#)		SELECT DATABASE();
-List Tables			\dt				SHOW TABLES;
-Describe Table Schema		\d doctors			DESCRIBE doctors; or DESC doctors;
-Exit CLI			\q				exit; or quit;
-
+💡 Quick Comparison Cheat Sheet: 		  	PostgreSQL     vs         MySQL
+```
+Action				            PostgreSQL (psql)		                    MySQL (mysql)
+Login to CLI			        psql -U postgres		                    mysql -u root -p
+Create Database			      CREATE DATABASE cms;                		CREATE DATABASE cms;
+List Databases			      \l or \list			                        SHOW DATABASES;
+Connect 			            / Switch DB			                         \c cms	USE cms;
+Check Current DB		      Look at prompt (cms=#)		              SELECT DATABASE();
+List Tables			          \dt                              				SHOW TABLES;
+Describe Table Schema		  \d doctors			              DESCRIBE doctors; or DESC doctors;
+Exit CLI            			\q				                              exit; or quit;
+```
 
 
 *********************************
 
 
 
+********************************************************************
+#  DOCKER - HOW TO RUN 
+
+## Here is the easiest step-by-step way to install Docker on Windows, verify it, and check your Smart Clinic app running inside Docker:
 
 
+## 🛠️ Step 1: Check WSL 2 (Needed by Docker on Windows)
+
+Open PowerShell as Administrator (Win + X → Terminal Admin) and run:
+powershell
+- wsl --status
+
+If it says WSL 2 is installed → move straight to Step 2.
+If it says WSL is not installed → run this single command and restart your PC:
+powershell
+- wsl --install
+
+## 📦 Step 2: Install Docker Desktop for Windows
+
+Choose either Method A (fastest) or Method B:
+
+Method A — One-line install in PowerShell:
+powershell
+- winget install Docker.DockerDesktop
+
+Method B — Website download:
+Download Docker Desktop for Windows (AMD64) from: https://www.docker.com/products/docker-desktop/
+
+Double-click the installer (keep "Use WSL 2 instead of Hyper-V" checked).
+Restart your PC if asked, then open Docker Desktop from the Start Menu and wait ~30 seconds until the bottom-left whale icon turns green (Engine running).
+
+## ✅ Step 3: Verify Docker Is Installed & Working
+
+Open a new VS Code Terminal (PowerShell) and run:
+powershell
+- docker --version
+
+- docker run hello-world
+
+Expected output:
+Docker version 27.x.x...
+"Hello from Docker! This message shows that your installation appears to be working correctly."
 
 
+## 🐳 Step 4: Build & Run Smart Clinic Inside Docker
 
+⚠️ Important: First stop any normal mvn spring-boot:run running on port 8080 (Ctrl + C in terminal) so port 8080 is free for Docker!
 
+Run these commands inside your back-end folder:
+powershell
 
+### 1. Go to the folder where Dockerfile & pom.xml live
+cd F:\7-proj\smart_clinic_proj_coursera\smart_clinic_baseCode_proj\java-database-capstone\back-end
+
+### 2. Build the Docker Image (takes ~1-2 min the first time)
+- docker build -t smart-clinic-backend .
+
+### 3. Run the Docker Container pointing to your Windows laptop's MySQL & MongoDB
+```
+docker run -d -p 8080:8080 --name smart-clinic `
+  -e SPRING_DATASOURCE_URL="jdbc:mysql://host.docker.internal:3306/cms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" `
+  -e SPRING_DATA_MONGODB_URI="mongodb://root:db1234@host.docker.internal:27017/prescriptions?authSource=admin" `
+  smart-clinic-backend
+```
+
+## 🔍 Step 5: Check the Output of Docker (CLI + Browser)
+Check running containers in Terminal:  powershell
+- docker ps
+
+You will see smart-clinic listed with status Up ... and 0.0.0.0:8080->8080/tcp.
+
+Watch the live Spring Boot console logs inside Docker:
+powershell
+- docker logs -f smart-clinic
+
+Wait until you see: Started BackEndApplication in X.XXX seconds (press Ctrl + C to exit watching logs — container stays running!).
+
+Check in Browser:
+UI Home Page: 
+- http://localhost:8080
 
 
 *********************************************************************
@@ -489,9 +577,9 @@ What do you want to see?	        In MySQL (mysql)            	In MongoDB (mongos
 All Databases	                    SHOW DATABASES;	                    show dbs
 Current Database	                SELECT DATABASE();	                db
 Switch Database	                    USE cms;	                        use prescriptions
-All Tables / Collections	        SHOW TABLES;    	                show collections
-All Records / Documents	            SELECT * FROM prescriptions;    	db.prescriptions.find()
-One Record / Document	            SELECT * FROM ... LIMIT 1;      	db.prescriptions.findOne()
+All Tables / Collections	      SHOW TABLES;    	                show collections
+All Records / Documents	       SELECT * FROM prescriptions;    	db.prescriptions.find()
+One Record / Document	         SELECT * FROM ... LIMIT 1;      	db.prescriptions.findOne()
 Total Count	                        SELECT COUNT(*) FROM ...;	        db.prescriptions.countDocuments()
 Exit CLI                        	exit;                           	exit
 ```
@@ -603,23 +691,23 @@ Paste the documents array [ { ... }, { ... } ] inside.
 Click Insert.
 
   
-Method 2: The CLI Way (Using mongosh / PowerShell)
-Step 1: Open Terminal & Launch MongoDB Shell
+## Method 2: The CLI Way (Using mongosh / PowerShell)
+
+### Step 1: Open Terminal & Launch MongoDB Shell
 
 Open PowerShell or Command Prompt:
-
 bash
-mongosh
+-- mongosh
 
 (If you see test>, you are connected!)
 
-Step 2: Switch to the prescriptions Database
+### Step 2: Switch to the prescriptions Database
 javascript
-use prescriptions
+-- use prescriptions
 
 (Output: switched to db prescriptions)
 
-Step 3: Paste the insertMany Command
+### Step 3: Paste the insertMany Command
 
 Copy and paste the command from DATA-ADD.MD:
 

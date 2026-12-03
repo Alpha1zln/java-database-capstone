@@ -99,3 +99,21 @@ flowchart LR
 | **`ValidationFailed.java`** | Global (`@RestControllerAdvice`) | Handles `MethodArgumentNotValidException` → `400 Bad Request` (`{"message": "..."}`) | ✅ Compiled |
 
 * **Compilation Verification (`mvn compile`):** `BUILD SUCCESS` — 28 source files compiled cleanly with Java 17.
+
+---
+
+## 📋 Unit 2: Dockerizing Spring Boot Application (Ch 1 & Ch 3)
+
+### 📁 Deliverables Created
+| File | Location | Purpose |
+| :--- | :--- | :--- |
+| **`Dockerfile`** | `back-end/Dockerfile` | Multi-stage build: Stage 1 compiles `.jar` via `maven:3.9.9-eclipse-temurin-17`; Stage 2 runs `app.jar` on lightweight `eclipse-temurin:17.0.15_6-jre` |
+| **`.dockerignore`** | `back-end/.dockerignore` | Excludes `target/`, `docs_bknd/`, `.git/`, and IDE folders from the Docker build context |
+
+### 🛠️ Standard Docker Workflow Commands (Run inside `back-end/`)
+1. **Build Image:** `docker build -t smart-clinic-backend .`
+2. **Run Container:** `docker run -d -p 8080:8080 --name smart-clinic smart-clinic-backend`
+3. **Tag & Push to Docker Hub:**
+   * `docker tag smart-clinic-backend <username>/smart-clinic-backend:latest`
+   * `docker login`
+   * `docker push <username>/smart-clinic-backend:latest`
