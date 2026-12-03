@@ -1,0 +1,43 @@
+# This gives a friendly display name to our Frontend Linting workflow in the GitHub Actions tab
+name: Lint Frontend
+
+# Tells GitHub to run this automated check every time code is pushed or a Pull Request is opened
+on: [push, pull_request]
+
+# Defines the list of automated computer jobs to run
+jobs:
+
+  # Creates one job named "lint-frontend"
+  lint-frontend:
+
+    # Tells GitHub to rent a fresh Linux (Ubuntu) cloud computer to run this job
+    runs-on: ubuntu-latest
+
+    # Lists the exact steps the cloud computer will follow in order
+    steps:
+
+      # Step 1: Downloads our repository's code onto the GitHub cloud computer
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step 2: Installs Node.js (version 20) so we can install and run JavaScript/HTML/CSS linters
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Step 3: Installs the 3 code-checking tools (HTMLHint, Stylelint, and ESLint) globally
+      - name: Install Linters
+        run: npm install -g htmlhint stylelint eslint
+
+      # Step 4: Scans all HTML files inside our static frontend folder (|| true allows warnings without breaking build)
+      - name: Lint HTML
+        run: htmlhint "back-end/src/main/resources/static/**/*.html" || true
+
+      # Step 5: Scans all CSS stylesheet files for formatting or syntax mistakes
+      - name: Lint CSS
+        run: stylelint "back-end/src/main/resources/static/assets/css/**/*.css" || true
+
+      # Step 6: Scans all JavaScript files for syntax errors or style issues
+      - name: Lint JavaScript
+        run: eslint "back-end/src/main/resources/static/js/**/*.js" || true

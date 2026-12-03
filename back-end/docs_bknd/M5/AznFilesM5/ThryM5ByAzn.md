@@ -100,13 +100,129 @@ JPQL queries Java Classes & Fields (and Hibernate turns it into SQL for you!).
 
 
 -------------------------------------------------------------------
-
-
-
-
 -------------------------------------------------------------------
 
+Here are all 10 Module 5 questions with their options, the correct answer, and a simple 2–4 line explanation for each:
 
+1. Question 1
+
+Which annotation is used to handle REST API requests in a Spring controller?
+
+@Component
+@Controller
+@RestController
+@Service
+
+✅ Answer: @RestController
+Explanation: @RestController tells Spring Boot that this class handles web API requests and sends data back directly as JSON text (instead of returning an HTML webpage like @Controller does). It combines @Controller and @ResponseBody into one shortcut.
+
+2. Question 2
+
+What is the primary purpose of using GitHub Actions in a CI/CD workflow?
+
+To monitor user activity on GitHub
+To deploy to production servers
+To automate tasks such as linting, building, and testing code
+To create frontend UI components
+
+✅ Answer: To automate tasks such as linting, building, and testing code
+Explanation: GitHub Actions works like an automatic quality checker inside GitHub. Whenever you push code or open a pull request, it automatically checks code style (linting), compiles your project, and runs tests so bugs are caught right away.
+
+3. Question 3
+
+Which annotation is used to mark a class as a Spring-managed service component?
+
+@Service
+@Inject
+@Component
+@Bean
+
+✅ Answer: @Service
+Explanation: @Service labels a Java class as part of the business logic layer (where rules, calculations, and decisions happen, like DoctorService or AppointmentService). Spring automatically creates and manages that object so controllers can easily use it.
+
+4. Question 4
+
+Which file extension is used to define a GitHub Actions workflow?
+
+.json
+.yml
+.js
+.git
+
+✅ Answer: .yml
+Explanation: GitHub Actions workflow files are written in YAML (Yet Another Markup Language), which uses .yml (or .yaml) files saved inside .github/workflows/. YAML uses simple readable indentation instead of heavy brackets.
+
+5. Question 5
+
+What is the main benefit of using DTOs in a Spring Boot application?
+
+They decouple internal models from external representations
+They allow faster API deployment
+They generate repositories automatically
+They increase database speed
+
+✅ Answer: They decouple internal models from external representations
+Explanation: A DTO (Data Transfer Object) keeps your internal database table classes separate from what you send over the internet. This lets you share only the safe, needed fields with the frontend while hiding sensitive fields (like passwords) and avoiding messy data loops.
+
+6. Question 6
+
+What command is used to compile a Maven project in the GitHub Actions workflow?
+
+mvn build
+./mvnw clean compile
+mvn compile tests
+./mvnw run
+
+✅ Answer: ./mvnw clean compile
+Explanation: ./mvnw runs the Maven Wrapper included inside the project, clean wipes away old compiled files so you start fresh, and compile checks all Java files and pom.xml libraries to confirm everything builds cleanly with zero syntax errors.
+
+7. Question 7
+
+Which annotation is used to validate incoming DTOs in controller methods?
+
+@ValidatedField
+@Valid
+@Check
+@ValidatedInput
+
+✅ Answer: @Valid
+Explanation: Placing @Valid before @RequestBody in a controller method tells Spring to automatically check rules like @NotNull, @Email, @Size, and @Future before running your code. If anything fails, ValidationFailed catches it and returns a neat 400 Bad Request error.
+
+8. Question 8
+
+Which of the following Dockerfile features helps reduce image size?
+
+Including multiple base images
+Using only JDK
+Using multi-stage builds
+Exposing fewer ports
+
+✅ Answer: Using multi-stage builds
+Explanation: In a multi-stage build, Stage 1 uses heavy tools (Maven + JDK) to compile your code into a .jar file, and Stage 2 copies only that finished .jar into a small Java runner (JRE) image. Leaving the heavy build tools behind makes the final Docker image much smaller and faster.
+
+9. Question 9
+
+What Spring annotation enables binding a path segment from the URL to a method parameter?
+
+@Param
+@InputVar
+@PathVariable
+@QueryParam
+
+✅ Answer: @PathVariable
+Explanation: @PathVariable grabs values straight out of the URL address itself (like grabbing id and token from /doctor/5/eyJ...) and passes them directly into your Java controller method's parameters.
+
+10. Question 10
+
+Which linter is used to check Dockerfiles in the GitHub Actions workflow?
+
+DockLint
+Prettier
+Hadolint
+ESLint
+
+✅ Answer: Hadolint
+Explanation: Hadolint is a specialized Dockerfile checker (linter) that scans your Dockerfile for syntax mistakes, security risks, and image-size best practices inside CI pipelines like GitHub Actions.
 
 
 -------------------------------------------------------------------

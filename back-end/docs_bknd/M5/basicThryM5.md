@@ -72,3 +72,17 @@
   * **Stage 1 (`builder`):** Uses full Maven + JDK (tools needed to build code into a `.jar` file).
   * **Stage 2 (final image):** Copies ONLY `app.jar` into a slim JRE (Java runner only), leaving heavy Maven tools behind so the final image is small, fast, and safer.
 * **Best Practices:** Use `.dockerignore`, pin exact image versions, avoid running as `root` in production, and inject secrets/DB URLs using environment variables (`-e`) at runtime.
+
+---
+
+## 9. Continuous Integration (CI) & GitHub Actions (Unit 3)
+* **CI (Continuous Integration):** Automatically checking, linting (checking code style), and compiling your code every time someone pushes changes to GitHub — catching bugs early instead of finding them weeks later.
+* **GitHub Actions:** GitHub's built-in automation system configured with **YAML** files stored inside `.github/workflows/`.
+* **Key YAML Parts:**
+  * `name:` Friendly title shown in the GitHub Actions tab.
+  * `on: [push, pull_request]` Events that wake up the automation.
+  * `jobs:` -> `runs-on: ubuntu-latest` -> `steps:` Step-by-step commands run on a fresh Linux cloud computer.
+* **Tools Used:**
+  * **HTMLHint / Stylelint / ESLint:** Style and syntax checkers for HTML, CSS, and JavaScript.
+  * **Checkstyle:** Java style checker (using Google Java Style rules).
+  * **Hadolint:** Dockerfile checker that catches bad practices and security issues.

@@ -1,0 +1,27 @@
+# This gives a friendly display name to our Dockerfile Linting workflow in GitHub Actions
+name: Lint Docker
+
+# Tells GitHub to run this Docker best-practices check on every push or Pull Request
+on: [push, pull_request]
+
+# Defines the automated cloud jobs for this workflow
+jobs:
+
+  # Creates one job named "lint-docker"
+  lint-docker:
+
+    # Tells GitHub to use a fresh Linux (Ubuntu) cloud computer
+    runs-on: ubuntu-latest
+
+    # Lists the exact steps to check our Dockerfile
+    steps:
+
+      # Step 1: Downloads our repository code onto the GitHub cloud machine
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step 2: Runs Hadolint (a Dockerfile checker) to ensure our Dockerfile follows security and size best practices
+      - name: Lint Dockerfile with Hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: back-end/Dockerfile
